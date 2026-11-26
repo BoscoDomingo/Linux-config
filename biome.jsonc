@@ -7,6 +7,9 @@
 		"useIgnoreFile": true
 	},
 	"files": {
+		// Force-ignore the global user-config template so Biome's scanner does
+		// not treat .config/biome/biome.jsonc as a nested root config.
+		"includes": ["**", "!!.config/biome"],
 		"ignoreUnknown": true
 	},
 	"overrides": [

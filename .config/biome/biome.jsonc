@@ -1,0 +1,36 @@
+{
+	// Global fallback Biome config (~/.config/biome/biome.jsonc on Linux,
+	// %APPDATA%\biome\config\biome.jsonc on Windows) used when Biome runs
+	// outside a project that has its own biome.json(c).
+	"files": {
+		"ignoreUnknown": true
+	},
+	"overrides": [
+		{
+			// Editor and tool configs stored as .json that use JSONC syntax
+			// (comments and trailing commas). Biome's built-in detection misses
+			// global VS Code / Cursor user directories due to an upstream path bug.
+			"includes": [
+				"**/Code/User/**/settings.json",
+				"**/Code/User/**/keybindings.json",
+				"**/Code - Insiders/User/**/settings.json",
+				"**/Code - Insiders/User/**/keybindings.json",
+				"**/Cursor/User/**/settings.json",
+				"**/Cursor/User/**/keybindings.json",
+				"**/.vscode-server/data/Machine/settings.json",
+				"**/.cursor-server/data/Machine/settings.json",
+				"**/vscode/settings.json",
+				"**/vscode/keybindings.json",
+				"**/zed/settings.json",
+				"**/Zed/settings.json",
+				"**/vicinae/settings.json"
+			],
+			"json": {
+				"parser": {
+					"allowComments": true,
+					"allowTrailingCommas": true
+				}
+			}
+		}
+	]
+}

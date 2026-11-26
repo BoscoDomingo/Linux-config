@@ -32,6 +32,8 @@ New-Item -Path "~\AppData\Roaming\Code\User\settings.json" -ItemType SymbolicLin
 New-Item -Path "~\AppData\Roaming\Code\User\keybindings.json" -ItemType SymbolicLink -Value "$LinuxConfigPath\vscode\keybindings.json"
 ```
 
+To let Biome parse these commented `.json` files outside this repo, also set up the global Biome config symlink documented under [Dotfiles in `Windows-config`](https://github.com/BoscoDomingo/Windows-config#dotfiles).
+
 ## Linux
 
 ```sh

@@ -54,6 +54,8 @@ in
     "starship_catpuccin.toml".source = link "${repo}/.config/starship_catpuccin.toml";
     "MangoHud".source = link "${repo}/.config/MangoHud";
     "bat".source = link "${repo}/.config/bat";
+    # Global fallback Biome config so editor JSONC settings parse outside this repo.
+    "biome".source = link "${repo}/.config/biome";
     "bottom".source = link "${repo}/.config/bottom";
     "btop".source = link "${repo}/.config/btop";
     "cheat".source = link "${repo}/.config/cheat";

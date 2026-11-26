@@ -177,13 +177,20 @@ fi
 
 header "== dotfiles symlinked to the live repo (out-of-store) =="
 for f in .bash_profile .zshrc .profile .aliases .gitconfig .ssh/allowed_signers \
-	.config/starship.toml .config/nvim .config/jj/config.toml; do
+	.config/starship.toml .config/biome .config/nvim .config/jj/config.toml; do
 	tgt=$(readlink -f "$HOME/$f" 2>/dev/null || true)
 	case "$tgt" in
 	"$REPO"/*) ok "$f -> $tgt" ;;
 	*) no "$f resolves to '$tgt' (expected under $REPO)" ;;
 	esac
 done
+if [ "$(uname -s)" = "Darwin" ]; then
+	biome_mac=$(readlink -f "$HOME/Library/Application Support/biome" 2>/dev/null || true)
+	case "$biome_mac" in
+	"$REPO"/.config/biome) ok "Library/Application Support/biome -> $biome_mac" ;;
+	*) no "Library/Application Support/biome resolves to '$biome_mac' (expected $REPO/.config/biome)" ;;
+	esac
+fi
 # conf.d must point at overrides/jj; repos/ stays under the real ~/.config/jj.
 if [ -d "$HOME/.config/jj" ] && [ ! -L "$HOME/.config/jj" ]; then
 	ok "~/.config/jj is a real directory"
