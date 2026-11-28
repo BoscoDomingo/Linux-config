@@ -21,7 +21,20 @@ This folder only tracks SSH client config used by this dotfiles repo.
 - `.ssh/config` -> `AddKeysToAgent yes`
 - `.profile` -> stable `SSH_AUTH_SOCK` (`~/.ssh/agent/agent.sock`) + agent startup logic
 - `.config/jj/config.toml` -> `signing.backend = "ssh"`, `backends.ssh.program = "ssh-sign"`
-- `scripts/ssh-sign` -> wrapper script in this repo (symlinked to `~/.local/bin/ssh-sign`)
+- `.gitconfig` -> `gpg.ssh.program = ssh-sign`
+- `scripts/ssh-sign` -> wrapper script in this repo. `.profile` puts `$DOTFILES_REPO/scripts` on PATH directly (no symlink, see `nix/home/dotfiles.nix`)
+
+## Non-login shells
+
+Git and jj find `ssh-sign` through PATH, so the shell must load `.profile`.
+Tools that run `bash --noprofile` (for example `wsl.exe -d archlinux -- bash --noprofile -lc ...`
+from Windows) do not get the wrapper on PATH or `SSH_AUTH_SOCK`. Load `.profile` first:
+
+```sh
+. "$HOME/.profile" && git commit ...
+```
+
+Do not hard-code the wrapper path in other tools. The old `~/.local/bin/scripts` link was removed.
 
 ## Quick checks
 
