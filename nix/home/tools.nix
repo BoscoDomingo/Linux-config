@@ -172,13 +172,16 @@ in
 
     # jj fetches through git, and git through ssh. Activation replaces PATH
     # with Nix tools only, so add both. BatchMode and GIT_TERMINAL_PROMPT stop
-    # an SSH passphrase or credential prompt from blocking the switch; a failed
-    # fetch only skips the update.
+    # an SSH passphrase or credential prompt from blocking the switch; SSH and
+    # command timeouts keep a stalled connection from hanging activation; a
+    # failed fetch only skips the update.
     utils_vcs() {
       env PATH="${lib.makeBinPath [ pkgs.git pkgs.openssh ]}:$PATH" GIT_TERMINAL_PROMPT=0 \
-        GIT_SSH_COMMAND="ssh -o BatchMode=yes" "$@"
+        GIT_SSH_COMMAND="ssh -o BatchMode=yes -o ConnectTimeout=10 -o ServerAliveInterval=5 -o ServerAliveCountMax=2" \
+        "$@"
     }
     jj="${pkgs.jujutsu}/bin/jj"
+    timeout="${pkgs.coreutils}/bin/timeout"
 
     if [ ! -e "$dir" ]; then
       run ${pkgs.coreutils}/bin/mkdir -p "$(${pkgs.coreutils}/bin/dirname "$dir")"
@@ -186,7 +189,7 @@ in
       # keys yet. GIT_CONFIG_GLOBAL=/dev/null stops the url.insteadOf rule in
       # .gitconfig from turning the URL into SSH again. Later fetches and
       # pushes go through that rule, so they use SSH.
-      if run utils_vcs env GIT_CONFIG_GLOBAL=/dev/null \
+      if run utils_vcs "$timeout" --kill-after=5 30 env GIT_CONFIG_GLOBAL=/dev/null \
           "$jj" git clone --colocate https://github.com/BoscoDomingo/utils.git "$dir"; then
         # Put the baseline (personal) identity from .gitconfig in the clone
         # itself, so commits use it whatever the path-based work/personal
@@ -200,7 +203,7 @@ in
         done
       fi
     elif [ -d "$dir/.jj" ]; then
-      if run utils_vcs "$jj" -R "$dir" git fetch --remote origin; then
+      if run utils_vcs "$timeout" --kill-after=5 30 "$jj" -R "$dir" git fetch --remote origin; then
         # Changes a move to main@origin would leave behind. Empty means safe.
         if pending="$(utils_vcs "$jj" -R "$dir" log --no-graph \
             -r '(::@ ~ ::main@origin) ~ (@ & empty() & description(exact:""))' \
@@ -215,7 +218,7 @@ in
         echo "utils: fetch failed, keeping the current checkout of $dir"
       fi
     elif [ -d "$dir/.git" ]; then
-      run utils_vcs ${git} -C "$dir" pull --ff-only || true
+      run utils_vcs "$timeout" --kill-after=5 30 ${git} -C "$dir" pull --ff-only || true
     fi
 
     for skill in ${lib.escapeShellArgs utilsSkills}; do

@@ -255,4 +255,26 @@ run_step "$F"
 assert_links_into "$F" "$F/repos/utils"
 pass "first clone ignores the global url.insteadOf rule"
 
+# --- 12. Stalled fetch times out and falls back without failing activation ---
+for opt in ConnectTimeout= ServerAliveInterval= ServerAliveCountMax=; do
+	grep -qF -- "$opt" "$TMP/step.sh" || fail "expected SSH option $opt in step"
+done
+grep -qF -- "--kill-after=5 30" "$TMP/step.sh" || fail "expected 30s timeout wrapper in step"
+# Shorten the 30s timeout in a copy of the step so a stalled upload-pack aborts quickly.
+sed 's/--kill-after=5 30/--kill-after=1 1/g' "$TMP/step.sh" >"$TMP/step-fast-timeout.sh"
+git -C "$F/repos/utils" config remote.origin.url "$REMOTE"
+git -C "$F/repos/utils" config remote.origin.uploadpack "sleep 30"
+if ! (
+	set -euo pipefail
+	export HOME="$F"
+	run() { "$@"; }
+	# shellcheck disable=SC1091
+	source "$TMP/step-fast-timeout.sh"
+) >"$TMP/out" 2>&1; then
+	fail "timed-out fetch exited non-zero"
+fi
+assert_out "fetch failed"
+assert_links_into "$F" "$F/repos/utils"
+pass "stalled fetch times out, keeps the checkout, and does not fail activation"
+
 echo "all utils_skills tests passed"
