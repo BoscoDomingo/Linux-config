@@ -1,5 +1,5 @@
 [install]
 optional = false
 peer = false
-minimumReleaseAge = 259200 # 3days ago, seconds
+minimumReleaseAge = 86400 # 1 day ago, seconds
 minimumReleaseAgeExcludes = ["@types/node", "typescript"]
