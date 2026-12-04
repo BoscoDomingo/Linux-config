@@ -185,9 +185,9 @@ comments. If a key occurs more than once, the last line wins. Double quotes
 around a value are optional, and a leading `~` means `$HOME`. Home Manager
 parses the file; it does not source it as shell.
 
-| Key         | Default          | Used by        | Meaning                              |
-|-------------|------------------|----------------|--------------------------------------|
-| `UTILS_DIR` | `~/repos/utils`  | `utils_skills` | Clone path for BoscoDomingo/utils    |
+| Key         | Default         | Used by        | Meaning                           |
+|-------------|-----------------|----------------|-----------------------------------|
+| `UTILS_DIR` | `~/repos/utils` | `utils_skills` | Clone path for BoscoDomingo/utils |
 
 To read a new key in a step, add `${overrideVarFn}` to the step body, then
 use `"$(override_var KEY DEFAULT)"`. Add the key to this table.
