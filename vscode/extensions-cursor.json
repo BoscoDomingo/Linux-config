@@ -1198,9 +1198,7 @@
 		}
 	},
 	{
-		"identifier": {
-			"id": "wraith13.zoombar-vscode"
-		},
+		"identifier": { "id": "wraith13.zoombar-vscode" },
 		"version": "1.4.4",
 		"location": {
 			"$mid": 1,
@@ -1244,9 +1242,7 @@
 		}
 	},
 	{
-		"identifier": {
-			"id": "mxsdev.typescript-explorer"
-		},
+		"identifier": { "id": "mxsdev.typescript-explorer" },
 		"version": "0.4.2",
 		"location": {
 			"$mid": 1,
@@ -1261,9 +1257,7 @@
 		}
 	},
 	{
-		"identifier": {
-			"id": "hexzii.unicode-hovery"
-		},
+		"identifier": { "id": "hexzii.unicode-hovery" },
 		"version": "0.1.2",
 		"location": {
 			"$mid": 1,
@@ -1278,9 +1272,7 @@
 		}
 	},
 	{
-		"identifier": {
-			"id": "jamesohortle.unicodehover"
-		},
+		"identifier": { "id": "jamesohortle.unicodehover" },
 		"version": "0.3.0",
 		"location": {
 			"$mid": 1,
@@ -1295,9 +1287,7 @@
 		}
 	},
 	{
-		"identifier": {
-			"id": "johnpapa.vscode-cloak"
-		},
+		"identifier": { "id": "johnpapa.vscode-cloak" },
 		"version": "0.5.0",
 		"location": {
 			"$mid": 1,
@@ -1338,9 +1328,7 @@
 		}
 	},
 	{
-		"identifier": {
-			"id": "jzmstrjp.color-the-tag-name"
-		},
+		"identifier": { "id": "jzmstrjp.color-the-tag-name" },
 		"version": "0.24.0",
 		"location": {
 			"$mid": 1,
@@ -1355,9 +1343,7 @@
 		}
 	},
 	{
-		"identifier": {
-			"id": "vitaliymaz.vscode-svg-previewer"
-		},
+		"identifier": { "id": "vitaliymaz.vscode-svg-previewer" },
 		"version": "0.7.0",
 		"location": {
 			"$mid": 1,
@@ -2055,9 +2041,7 @@
 		}
 	},
 	{
-		"identifier": {
-			"id": "enkeldigital.relative-goto"
-		},
+		"identifier": { "id": "enkeldigital.relative-goto" },
 		"version": "0.5.4",
 		"location": {
 			"$mid": 1,
@@ -2072,9 +2056,7 @@
 		}
 	},
 	{
-		"identifier": {
-			"id": "adpyke.js-unicode-preview"
-		},
+		"identifier": { "id": "adpyke.js-unicode-preview" },
 		"version": "1.1.4",
 		"location": {
 			"$mid": 1,
@@ -2089,9 +2071,7 @@
 		}
 	},
 	{
-		"identifier": {
-			"id": "socheatsok78-lab.dotenv-vscode-stripped"
-		},
+		"identifier": { "id": "socheatsok78-lab.dotenv-vscode-stripped" },
 		"version": "0.24.0",
 		"location": {
 			"$mid": 1,
@@ -2106,9 +2086,7 @@
 		}
 	},
 	{
-		"identifier": {
-			"id": "jackz.unicode-conversion"
-		},
+		"identifier": { "id": "jackz.unicode-conversion" },
 		"version": "0.2.0",
 		"location": {
 			"$mid": 1,
@@ -2116,15 +2094,10 @@
 			"scheme": "file"
 		},
 		"relativeLocation": "jackz.unicode-conversion-0.2.0",
-		"metadata": {
-			"installedTimestamp": 1779563234141,
-			"source": "vsix"
-		}
+		"metadata": { "installedTimestamp": 1779563234141, "source": "vsix" }
 	},
 	{
-		"identifier": {
-			"id": "mde.select-highlight-minimap"
-		},
+		"identifier": { "id": "mde.select-highlight-minimap" },
 		"version": "0.1.0",
 		"location": {
 			"$mid": 1,
@@ -2139,9 +2112,7 @@
 		}
 	},
 	{
-		"identifier": {
-			"id": "msyrus.go-doc"
-		},
+		"identifier": { "id": "msyrus.go-doc" },
 		"version": "1.1.1",
 		"location": {
 			"$mid": 1,
@@ -2156,9 +2127,7 @@
 		}
 	},
 	{
-		"identifier": {
-			"id": "kricsleo.vscode-package-json-inspector"
-		},
+		"identifier": { "id": "kricsleo.vscode-package-json-inspector" },
 		"version": "0.2.0",
 		"location": {
 			"$mid": 1,
@@ -2585,9 +2554,7 @@
 		}
 	},
 	{
-		"identifier": {
-			"id": "iceye.syl"
-		},
+		"identifier": { "id": "iceye.syl" },
 		"version": "1.3.3",
 		"location": {
 			"$mid": 1,
@@ -2996,36 +2963,6 @@
 	},
 	{
 		"identifier": {
-			"id": "visualjj.visualjj",
-			"uuid": "338d7429-21f3-449d-acdf-8518eae43a72"
-		},
-		"version": "0.37.1",
-		"location": {
-			"$mid": 1,
-			"path": "/c:/Users/BoscoDomingoBenito/.cursor/extensions/visualjj.visualjj-0.37.1-win32-x64",
-			"scheme": "file"
-		},
-		"relativeLocation": "visualjj.visualjj-0.37.1-win32-x64",
-		"metadata": {
-			"isApplicationScoped": false,
-			"isMachineScoped": false,
-			"isBuiltin": false,
-			"installedTimestamp": 1794901855392,
-			"pinned": false,
-			"source": "gallery",
-			"id": "338d7429-21f3-449d-acdf-8518eae43a72",
-			"publisherId": "828fee6d-3c80-4fdc-9b0e-a9a8d09fb856",
-			"publisherDisplayName": "visualjj",
-			"targetPlatform": "win32-x64",
-			"updated": true,
-			"private": false,
-			"isPreReleaseVersion": false,
-			"hasPreReleaseVersion": false,
-			"preRelease": false
-		}
-	},
-	{
-		"identifier": {
 			"id": "anysphere.remote-wsl",
 			"uuid": "39a52826-2472-403d-8410-37905302f26a"
 		},
@@ -3086,14 +3023,12 @@
 	},
 	{
 		"identifier": {
-			"id": "anysphere.remote-ssh"
+			"id": "anysphere.remote-ssh",
+			"uuid": "73a45d83-83c7-4b22-bebf-c9130b0ab3f3"
 		},
 		"version": "1.1.19",
 		"location": {
 			"$mid": 1,
-			"fsPath": "c:\\Users\\BoscoDomingoBenito\\.cursor\\extensions\\anysphere.remote-ssh-1.1.19",
-			"_sep": 1,
-			"external": "file:///c%3A/Users/BoscoDomingoBenito/.cursor/extensions/anysphere.remote-ssh-1.1.19",
 			"path": "/c:/Users/BoscoDomingoBenito/.cursor/extensions/anysphere.remote-ssh-1.1.19",
 			"scheme": "file"
 		},
@@ -3109,6 +3044,36 @@
 			"publisherId": "c16ea17f-2629-4893-9064-35c0fd9add4c",
 			"publisherDisplayName": "Anysphere",
 			"targetPlatform": "undefined",
+			"updated": true,
+			"private": false,
+			"isPreReleaseVersion": false,
+			"hasPreReleaseVersion": false,
+			"preRelease": false
+		}
+	},
+	{
+		"identifier": { "id": "visualjj.visualjj" },
+		"version": "0.37.3",
+		"location": {
+			"$mid": 1,
+			"fsPath": "c:\\Users\\BoscoDomingoBenito\\.cursor\\extensions\\visualjj.visualjj-0.37.3-win32-x64",
+			"_sep": 1,
+			"external": "file:///c%3A/Users/BoscoDomingoBenito/.cursor/extensions/visualjj.visualjj-0.37.3-win32-x64",
+			"path": "/c:/Users/BoscoDomingoBenito/.cursor/extensions/visualjj.visualjj-0.37.3-win32-x64",
+			"scheme": "file"
+		},
+		"relativeLocation": "visualjj.visualjj-0.37.3-win32-x64",
+		"metadata": {
+			"isApplicationScoped": false,
+			"isMachineScoped": false,
+			"isBuiltin": false,
+			"installedTimestamp": 1796142462678,
+			"pinned": false,
+			"source": "gallery",
+			"id": "338d7429-21f3-449d-acdf-8518eae43a72",
+			"publisherId": "828fee6d-3c80-4fdc-9b0e-a9a8d09fb856",
+			"publisherDisplayName": "visualjj",
+			"targetPlatform": "win32-x64",
 			"updated": true,
 			"private": false,
 			"isPreReleaseVersion": false,

@@ -338,12 +338,14 @@
 		"https://json-schema.org/": true,
 		"https://json.schemastore.org/": true,
 		"https://models.dev/model-schema.json": true,
+		"https://opencode.ai/*": true,
+		"https://raw.githubusercontent.com/DavidAnson/markdownlint/v0.42.2/schema/markdownlint-config-schema.json": true,
 		"https://raw.githubusercontent.com/devcontainers/spec/": true,
 		"https://raw.githubusercontent.com/googleapis/release-please/main/schemas/config.json": true,
 		"https://raw.githubusercontent.com/microsoft/vscode/": true,
 		"https://schemastore.azurewebsites.net/": true,
-		"https://www.schemastore.org/": true,
-		"https://opencode.ai/*": true
+		"https://spec.openapis.org/": true,
+		"https://www.schemastore.org/": true
 	},
 	"[toml]": {
 		"editor.defaultFormatter": "tamasfe.even-better-toml"
@@ -1243,14 +1245,6 @@
 	// Nix tools such as jj need the profile symlink chain and store libraries.
 	// fileSystem.linux covers VS Code's terminal sandbox; userConfiguredPaths
 	// covers the Copilot SDK / Agents window sandbox.
-	"chat.agent.sandbox.fileSystem.linux": {
-		"allowRead": [
-			"~/.copilot/hooks",
-			"~/.nix-profile",
-			"~/.local/state/nix/profiles",
-			"/nix/store"
-		]
-	},
 	"chat.agent.sandbox.fileSystem.userConfiguredPaths": {
 		"readonlyPaths": [
 			"~/.copilot/hooks",
@@ -1705,5 +1699,7 @@
 	"spellright.documentTypes": ["markdown", "latex", "plaintext", "jsonc"],
 	"coderabbit.accountRegion": "eu",
 	"syl.burnRateSpikeSensitivity": "relaxed",
-	"syl.allowEnvironmentCursorTokenFallback": true
+	"syl.allowEnvironmentCursorTokenFallback": true,
+	"cursor.worktreeMaxCount": 15,
+	"chat.viewSessions.orientation": "stacked"
 }
