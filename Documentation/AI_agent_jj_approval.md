@@ -32,7 +32,7 @@ flowchart TD
     provider -->|Cursor beforeShellExecution| cursor["~/.cursor/hooks.json"]
     provider -->|Claude Code PreToolUse| claude["~/.claude/settings.json"]
     provider -->|Codex PreToolUse| codex["~/.codex/hooks.json\n~/.codex/config.toml"]
-    provider -->|OpenCode permission.bash| opencode["~/.config/opencode/opencode.json"]
+    provider -->|OpenCode permissions| opencode["~/.config/opencode/opencode.jsonc"]
 
     cursor --> guard["~/.local/bin/ai-agent-guard-jj-approval.py"]
     claude --> guard
@@ -71,7 +71,7 @@ Cursor and Claude Code can ask the user from pre-execution hooks, so mutating `j
 
 Codex `PreToolUse` denies mutating `jj` commands by default and points to the chat bypass. Once granted, the guard lets the command proceed to Codex's normal sandbox and approval checks.
 
-OpenCode uses native `permission.bash` rules: `jj *` asks by default, with explicit allow rules for read-only `jj` commands.
+OpenCode uses native `permissions` `shell` rules: `jj *` asks by default, with explicit allow rules for read-only `jj` commands.
 
 ### VS Code and Copilot on Linux and WSL
 

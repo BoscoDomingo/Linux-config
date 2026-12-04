@@ -168,7 +168,7 @@ step does not undo what it installed earlier. For example, after you add
 hand.
 
 `agent_guards` also turns off the OpenCode jj rules. These rules are in the
-repo-managed `opencode.json`, so `.profile` sets `OPENCODE_CONFIG` to
+repo-managed `opencode.jsonc`, so `.profile` sets `OPENCODE_CONFIG` to
 `AI/agent-guards/opencode-disabled.json`. OpenCode merges that file, which
 allows `jj *`. Start a new login shell for the change to apply. When you
 remove the key, `.profile` also clears an inherited `OPENCODE_CONFIG` that

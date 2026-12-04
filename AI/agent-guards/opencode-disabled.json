@@ -1,8 +1,4 @@
 {
 	"$schema": "https://opencode.ai/config.json",
-	"permission": {
-		"bash": {
-			"jj *": "allow"
-		}
-	}
+	"permissions": [{ "action": "shell", "resource": "jj *", "effect": "allow" }]
 }

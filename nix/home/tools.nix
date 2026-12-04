@@ -138,8 +138,8 @@ in
   # command exits 139 with no output. `--no-modify-path` stops the installer from
   # appending PATH lines to the repo-symlinked .zshrc; .profile adds the bin dir.
   # Guarded on the binary being absent, so a switch never re-downloads 180 MB.
-  # Upgrades are manual, because .config/opencode/opencode.json sets
-  # `autoupdate: notify`: re-run the installer, or delete the binary and switch.
+  # Upgrades are manual, because .config/opencode/opencode.jsonc sets
+  # `update: notify`: re-run the installer, or delete the binary and switch.
   home.activation.opencode = lib.hm.dag.entryAfter [ "linkGeneration" ] (optional "opencode" ''
     if [ ! -x "$HOME/.opencode/bin/opencode" ]; then
       installer="$(${pkgs.coreutils}/bin/mktemp)"

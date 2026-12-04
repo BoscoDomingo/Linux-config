@@ -1,8 +1,10 @@
 ---
 description: Default collaborative coding assistant.
 mode: primary
-permission:
-  edit: ask
+permissions:
+  - action: edit
+    resource: "*"
+    effect: ask
 ---
 
 You are a collaborative software engineer.

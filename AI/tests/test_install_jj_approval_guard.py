@@ -84,42 +84,65 @@ class JjApprovalGuardInstallerTests(unittest.TestCase):
         installer = load_installer()
         with tempfile.TemporaryDirectory() as directory:
             installer.HOME = Path(directory)
-            path = installer.HOME / ".config" / "opencode" / "opencode.json"
-            installer.write_json(path, {"permission": {"bash": {
-                "*": "allow",
-                "jj git fetch": "allow",
-                "jj git fetch*": "allow",
-                "jj gf": "allow",
-                "jj gf*": "allow",
-                "jj config path": "allow",
-                "jj config path*": "allow",
-                "jj d*": "allow",
-                "jj d**": "allow",
-                "jj l*": "allow",
-                "git push": "ask",
-                "jj status": "allow",
-                "jj *": "ask",
-                "jj new": "deny",
-                "jj status *": "deny",
-            }}})
+            path = installer.HOME / ".config" / "opencode" / "opencode.jsonc"
+            installer.write_json(path, {"permissions": [
+                {"action": "shell", "resource": "*", "effect": "allow"},
+                {"action": "shell", "resource": "jj git fetch", "effect": "allow"},
+                {"action": "shell", "resource": "jj git fetch*", "effect": "allow"},
+                {"action": "shell", "resource": "jj gf", "effect": "allow"},
+                {"action": "shell", "resource": "jj gf*", "effect": "allow"},
+                {"action": "shell", "resource": "jj config path", "effect": "allow"},
+                {"action": "shell", "resource": "jj config path*", "effect": "allow"},
+                {"action": "shell", "resource": "jj d*", "effect": "allow"},
+                {"action": "shell", "resource": "jj d**", "effect": "allow"},
+                {"action": "shell", "resource": "jj l*", "effect": "allow"},
+                {"action": "shell", "resource": "git push", "effect": "ask"},
+                {"action": "shell", "resource": "jj status", "effect": "allow"},
+                {"action": "shell", "resource": "jj *", "effect": "ask"},
+                {"action": "shell", "resource": "jj new", "effect": "deny"},
+                {"action": "shell", "resource": "jj status *", "effect": "deny"},
+            ]})
 
             installer.install_opencode()
 
-            rules = json.loads(path.read_text())["permission"]["bash"]
-            managed_path = installer.REPO_ROOT / ".config" / "opencode" / "opencode.json"
-            managed = json.loads(managed_path.read_text())["permission"]["bash"]
-            expected = {"*": "allow", "git push": "ask"}
-            expected.update((rule, action) for rule, action in managed.items() if rule.startswith("jj "))
-            expected["jj status *"] = "deny"
-            expected["jj new"] = "deny"
-            self.assertEqual(list(rules.items()), list(expected.items()))
-            self.assertEqual(rules["jj config path --user"], "allow")
-            self.assertEqual(rules["jj d *"], "allow")
-            self.assertNotIn("jj git fetch*", rules)
+            rules = json.loads(path.read_text())["permissions"]
+            managed_path = installer.REPO_ROOT / ".config" / "opencode" / "opencode.jsonc"
+            managed = installer.load_jsonc(managed_path, {})["permissions"]
+            expected = [
+                {"action": "shell", "resource": "*", "effect": "allow"},
+                {"action": "shell", "resource": "git push", "effect": "ask"},
+            ]
+            for rule in managed:
+                if rule.get("action") == "shell" and rule.get("resource", "").startswith("jj "):
+                    if rule["resource"] == "jj status *":
+                        expected.append({**rule, "effect": "deny"})
+                    else:
+                        expected.append(rule)
+            expected.append({"action": "shell", "resource": "jj new", "effect": "deny"})
+            self.assertEqual(rules, expected)
+            effects = {rule["resource"]: rule["effect"] for rule in rules if rule["action"] == "shell"}
+            self.assertEqual(effects["jj config path --user"], "allow")
+            self.assertEqual(effects["jj d *"], "allow")
+            self.assertNotIn("jj git fetch*", effects)
 
             with patch.object(installer, "write_json") as write_json:
                 installer.install_opencode()
                 write_json.assert_not_called()
+
+    def test_preserves_repo_opencode_jsonc_comments_when_current(self) -> None:
+        installer = load_installer()
+        managed_path = installer.REPO_ROOT / ".config" / "opencode" / "opencode.jsonc"
+        with tempfile.TemporaryDirectory() as directory:
+            installer.HOME = Path(directory)
+            path = installer.HOME / ".config" / "opencode" / "opencode.jsonc"
+            path.parent.mkdir(parents=True, exist_ok=True)
+            original_text = managed_path.read_text()
+            path.write_text(original_text)
+
+            with patch.object(installer, "write_json") as write_json:
+                installer.install_opencode()
+                write_json.assert_not_called()
+            self.assertEqual(path.read_text(), original_text)
 
     def test_replaces_managed_prompt_hooks_and_updates_policy_once(self) -> None:
         for provider, settings, policy, event in (

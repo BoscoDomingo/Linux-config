@@ -40,11 +40,39 @@ When the user directly authorizes all Jujutsu writes in this chat, run `~/.local
 """
 
 
+JSONC_TOKEN_RE = re.compile(
+    r'"(?:\\.|[^"\\])*"|//[^\n]*|/\*[\s\S]*?\*/',
+)
+
+
+def strip_jsonc(text: str) -> str:
+    # Remove // and /* */ comments while leaving double-quoted strings intact.
+    without_comments = JSONC_TOKEN_RE.sub(
+        lambda match: match.group(0) if match.group(0).startswith('"') else "",
+        text,
+    )
+    # Remove trailing commas before ] or } outside double-quoted strings.
+    return re.sub(
+        r'("(?:\\.|[^"\\])*")|,\s*([}\]])',
+        lambda match: match.group(1) if match.group(1) is not None else match.group(2),
+        without_comments,
+    )
+
+
 def load_json(path: Path, default: dict[str, Any]) -> dict[str, Any]:
     if not path.exists():
         return default
     with path.open() as source:
         data = json.load(source)
+    if not isinstance(data, dict):
+        raise ValueError(f"{path} must contain a JSON object")
+    return data
+
+
+def load_jsonc(path: Path, default: dict[str, Any]) -> dict[str, Any]:
+    if not path.exists():
+        return default
+    data = json.loads(strip_jsonc(path.read_text()))
     if not isinstance(data, dict):
         raise ValueError(f"{path} must contain a JSON object")
     return data
@@ -307,26 +335,42 @@ def install_windows_codex(codex_home: Path, distro: str) -> None:
 
 
 def install_opencode() -> None:
-    path = HOME / ".config" / "opencode" / "opencode.json"
-    data = load_json(path, {"$schema": "https://opencode.ai/config.json"})
+    path = HOME / ".config" / "opencode" / "opencode.jsonc"
+    data = load_jsonc(path, {"$schema": "https://opencode.ai/config.json"})
     original = json.loads(json.dumps(data))
     data.setdefault("$schema", "https://opencode.ai/config.json")
-    permission = data.setdefault("permission", {})
-    if not isinstance(permission, dict):
-        raise ValueError("opencode permission must be an object to merge jj guard rules")
-    bash = permission.setdefault("bash", {})
-    if not isinstance(bash, dict):
-        raise ValueError("opencode permission.bash must be an object to merge jj guard rules")
-    original_order = list(bash)
+    permissions = data.setdefault("permissions", [])
+    if not isinstance(permissions, list) or not all(isinstance(rule, dict) for rule in permissions):
+        raise ValueError(
+            "opencode permissions must be a list of rule objects to merge jj guard rules"
+        )
 
     # Use the repo config as the source for both symlinked and standalone installs.
-    managed_path = REPO_ROOT / ".config" / "opencode" / "opencode.json"
-    managed_bash = load_json(managed_path, {})["permission"]["bash"]
-    jj_rules = {
-        pattern: bash[pattern] if bash.get(pattern) in {"ask", "deny"} else action
-        for pattern, action in managed_bash.items()
-        if pattern.startswith("jj ")
-    }
+    managed_path = REPO_ROOT / ".config" / "opencode" / "opencode.jsonc"
+    managed_permissions = load_jsonc(managed_path, {}).get("permissions", [])
+    existing_effects: dict[str, str] = {}
+    for rule in permissions:
+        if rule.get("action") == "shell" and isinstance(rule.get("resource"), str):
+            effect = rule.get("effect")
+            if isinstance(effect, str):
+                existing_effects[rule["resource"]] = effect
+
+    jj_rules = [
+        {
+            "action": "shell",
+            "resource": rule["resource"],
+            "effect": existing_effects[rule["resource"]]
+            if existing_effects.get(rule["resource"]) in {"ask", "deny"}
+            else rule["effect"],
+        }
+        for rule in managed_permissions
+        if isinstance(rule, dict)
+        and rule.get("action") == "shell"
+        and isinstance(rule.get("resource"), str)
+        and rule["resource"].startswith("jj ")
+    ]
+    jj_resources = {rule["resource"] for rule in jj_rules}
+
     # Remove old allow rules so they cannot override the new defaults.
     legacy_prefixes = (
         "bookmark list", "config get", "config list", "config path",
@@ -337,31 +381,57 @@ def install_opencode() -> None:
     stale_patterns.update({
         "jj config path", "jj d**", "jj gf", "jj git fetch", "jj l**", "jj sh**",
     })
-    for pattern in stale_patterns:
-        if bash.get(pattern) == "allow":
-            del bash[pattern]
+    filtered = [
+        rule
+        for rule in permissions
+        if not (
+            rule.get("action") == "shell"
+            and rule.get("resource") in stale_patterns
+            and rule.get("effect") == "allow"
+        )
+    ]
 
     # Replace the managed rules at the old default so custom rules after it still win.
     installed_rules = [
-        (pattern, action) for pattern, action in bash.items() if pattern in jj_rules
+        rule
+        for rule in filtered
+        if rule.get("action") == "shell" and rule.get("resource") in jj_resources
     ]
-    if installed_rules != list(jj_rules.items()):
-        anchor = "jj *" if "jj *" in bash else next(
-            (pattern for pattern in bash if pattern.startswith("jj ")), None
+    if installed_rules != jj_rules:
+        anchor_index = next(
+            (
+                index
+                for index, rule in enumerate(filtered)
+                if rule.get("action") == "shell" and rule.get("resource") == "jj *"
+            ),
+            None,
         )
-        updated = {}
-        for pattern, action in bash.items():
-            if pattern == anchor:
-                updated.update(jj_rules)
-            if pattern not in jj_rules:
-                updated[pattern] = action
-        if anchor is None:
-            updated.update(jj_rules)
-        permission["bash"] = bash = updated
-    # Keep hand-formatted, repo-managed JSON untouched when the guard policy is
+        if anchor_index is None:
+            anchor_index = next(
+                (
+                    index
+                    for index, rule in enumerate(filtered)
+                    if rule.get("action") == "shell"
+                    and isinstance(rule.get("resource"), str)
+                    and rule["resource"].startswith("jj ")
+                ),
+                None,
+            )
+        updated: list[dict[str, Any]] = []
+        for index, rule in enumerate(filtered):
+            if index == anchor_index:
+                updated.extend(jj_rules)
+            if not (rule.get("action") == "shell" and rule.get("resource") in jj_resources):
+                updated.append(rule)
+        if anchor_index is None:
+            updated.extend(jj_rules)
+        filtered = updated
+
+    data["permissions"] = filtered
+    # Keep hand-formatted, repo-managed JSONC untouched when the guard policy is
     # already current. This prevents every Home Manager activation from
-    # creating a formatting-only working-copy change.
-    if data != original or list(bash) != original_order:
+    # stripping comments or creating a formatting-only working-copy change.
+    if data != original:
         write_json(path, data)
 
 

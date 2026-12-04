@@ -45,7 +45,7 @@ AI/.pi/agent/git/
 # Opencode
 .config/opencode/*
 !.config/opencode/tui.jsonc
-!.config/opencode/opencode.json
+!.config/opencode/opencode.jsonc
 !.config/opencode/agent/
 !.config/opencode/agent/*.md
 !.config/opencode/package.json
