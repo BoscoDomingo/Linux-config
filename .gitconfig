@@ -3,6 +3,8 @@
   # [include]/[includeIf] blocks at the end of this file.
   name="Bosco Domingo"
   email = "boscodomingob@gmail.com"
+  # Ed25519. OpenSSH 10.6 lists ssh-mldsa44-ed25519. Windows OpenSSH 10.4
+  # lists ssh-mldsa44-ed25519@openssh.com. Both sides read .ssh/allowed_signers.
   signingKey = "key::ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBJ9uF4A1FF454eFAWhQab6uOuhtl6PVrvAez3AWuFLN Bosco Domingo"
 
 [core]

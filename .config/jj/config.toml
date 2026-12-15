@@ -9,6 +9,8 @@ email = "boscodomingob@gmail.com"
 [signing]
 behavior = "keep"
 backend = "ssh"
+# Ed25519. OpenSSH 10.6 lists ssh-mldsa44-ed25519. Windows OpenSSH 10.4
+# lists ssh-mldsa44-ed25519@openssh.com. allowed_signers is shared.
 key = "~/.ssh/id_ed25519"
 
 [signing.backends.ssh]

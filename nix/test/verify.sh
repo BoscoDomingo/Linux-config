@@ -45,6 +45,19 @@ for bin in rg bat eza fd fzf delta fastfetch duf gping hyperfine trip ssh sshs c
 	esac
 done
 
+header "== openssh algorithms =="
+# Require the hybrid name on the client that KexAlgorithms uses.
+# Do not require ssh-mldsa44-ed25519. Windows OpenSSH 10.4 cannot produce
+# that name, and signing stays Ed25519.
+ssh_bin=$(type -P ssh 2>/dev/null || true)
+if [ -z "$ssh_bin" ]; then
+	no "ssh missing for -Q"
+elif "$ssh_bin" -Q kex 2>/dev/null | grep -qx mlkem768x25519-sha256; then
+	ok "ssh -Q kex includes mlkem768x25519-sha256"
+else
+	no "ssh -Q kex missing mlkem768x25519-sha256 ($ssh_bin)"
+fi
+
 # CachyOS package builds must use its system toolchain, not Nix wrappers.
 if [ "${HOST:-}" = "cachyos" ] || grep -q '^ID=cachyos' /etc/os-release 2>/dev/null; then
 	for bin in gcc cc ld; do

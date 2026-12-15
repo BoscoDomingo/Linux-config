@@ -143,5 +143,7 @@ overrides/ tree (see Documentation/machine-overrides.md):
 
 Then: bash ~/dotfiles/nix/bootstrap.sh   # refreshes symlinks + brew bundle
       ssh-keygen -t ed25519 -C "you@work.example"   # private key never committed
+      # OpenSSH 10.6 and Windows OpenSSH 10.4 publish different composite
+      # signature names. allowed_signers is shared, so do not generate one here.
 EOF
 printf '\033[0m'

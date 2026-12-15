@@ -231,7 +231,10 @@ It is however likely more convenient. Do whatever you prefer!
 ```sh
 ssh-keygen -t ed25519 -C "boscodomingob@gmail.com"
 ```
-and add the public key to GitHub/services.
+
+and add the public key to GitHub or the other service that must accept it.
+
+OpenSSH 10.6 writes a composite key as `ssh-mldsa44-ed25519`. Windows OpenSSH 10.4 uses `ssh-mldsa44-ed25519@openssh.com`. `.ssh/allowed_signers` is shared, so the signing key stays Ed25519.
 
 ```sh
 cat ~/.ssh/id_ed25519.pub

@@ -1,6 +1,11 @@
 #!/bin/sh
 # Wrapper around ssh-keygen that ensures the SSH key is in the agent
 # before signing. Prompts for passphrase only on first use.
+#
+# The key stays ~/.ssh/id_ed25519. OpenSSH 10.6 ssh -Q key lists
+# ssh-mldsa44-ed25519. Windows OpenSSH 10.4 lists
+# ssh-mldsa44-ed25519@openssh.com. .ssh/allowed_signers is the file Windows
+# verifies, so this script does not select a composite type from either name.
 
 key_path="${SSH_SIGN_KEY_PATH:-$HOME/.ssh/id_ed25519}"
 pubkey_path="$key_path.pub"

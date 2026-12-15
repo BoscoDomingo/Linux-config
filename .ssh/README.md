@@ -15,7 +15,7 @@ This folder only tracks SSH client config used by this dotfiles repo.
 - Starts an agent if none is reachable.
 - Adds `~/.ssh/id_ed25519` only when missing.
 - Uses `/dev/tty` for interactive passphrase prompts when available.
-- The key stays Ed25519. `allowed_signers`, Git `signingKey`, and jj `signing.key` are these public keys. Ubuntu 24.04 `ssh-keygen` (OpenSSH 9.6) has no ML-DSA type, so the scripts keep the current path.
+- The signing key stays `~/.ssh/id_ed25519`. OpenSSH 10.6 `ssh -Q key` lists `ssh-mldsa44-ed25519`. Windows OpenSSH 10.4 lists `ssh-mldsa44-ed25519@openssh.com`. `.ssh/allowed_signers` is the Windows verifier, so neither composite name is required.
 
 ## Related files
 
