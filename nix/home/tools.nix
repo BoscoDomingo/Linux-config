@@ -175,11 +175,12 @@ in
     # an SSH passphrase or credential prompt from blocking the switch; SSH and
     # command timeouts keep a stalled connection from hanging activation; a
     # failed fetch only skips the update.
-    # This ssh is pkgs.openssh (10.6p2 in nix/flake.lock) and the remote is
-    # github.com, which offers mlkem768x25519-sha256. Offer only that exchange.
+    # pkgs.openssh is 10.6p2 in nix/flake.lock. Prepend the hybrid on that
+    # binary only. The leading ^ keeps its default list, so a server that does
+    # not offer the name can still connect. This command was not run here.
     utils_vcs() {
       env PATH="${lib.makeBinPath [ pkgs.git pkgs.openssh ]}:$PATH" GIT_TERMINAL_PROMPT=0 \
-        GIT_SSH_COMMAND="ssh -o BatchMode=yes -o ConnectTimeout=10 -o ServerAliveInterval=5 -o ServerAliveCountMax=2 -o KexAlgorithms=mlkem768x25519-sha256" \
+        GIT_SSH_COMMAND="ssh -o BatchMode=yes -o ConnectTimeout=10 -o ServerAliveInterval=5 -o ServerAliveCountMax=2 -o KexAlgorithms=^mlkem768x25519-sha256" \
         "$@"
     }
     jj="${pkgs.jujutsu}/bin/jj"

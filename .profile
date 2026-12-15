@@ -60,16 +60,14 @@ if command -v ssh-add >/dev/null 2>&1; then
 	unset _ssh_agent_sock
 fi
 
-# SSH signing. Use the Nix OpenSSH when it is installed: nixpkgs pins 10.6p2,
-# which implements the KexAlgorithms in .ssh/config. Ubuntu 24.04 apt OpenSSH
-# is 9.6p1 and rejects that name.
+# SSH signing. Ubuntu 24.04 OpenSSH 9.6 rejects mlkem768x25519-sha256 in
+# .ssh/config, and /usr/bin/ssh reads that file. Put the hybrid only on the
+# Nix client command line, in front of that client's own default list.
 if [ -x "$HOME/.nix-profile/bin/ssh" ]; then
-	_git_ssh="$HOME/.nix-profile/bin/ssh"
+	export GIT_SSH_COMMAND="$HOME/.nix-profile/bin/ssh -o UserKnownHostsFile=~/.ssh/known_hosts -o IdentitiesOnly=yes -o KexAlgorithms=^mlkem768x25519-sha256"
 else
-	_git_ssh=ssh
+	export GIT_SSH_COMMAND="ssh -o UserKnownHostsFile=~/.ssh/known_hosts -o IdentitiesOnly=yes"
 fi
-export GIT_SSH_COMMAND="$_git_ssh -o UserKnownHostsFile=~/.ssh/known_hosts -o IdentitiesOnly=yes"
-unset _git_ssh
 
 # WSL config
 if [ -f "/etc/wsl.conf" ] || [ -n "$WSL_DISTRO_NAME" ]; then

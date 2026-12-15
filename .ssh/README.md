@@ -19,8 +19,8 @@ This folder only tracks SSH client config used by this dotfiles repo.
 
 ## Related files
 
-- `.ssh/config` -> `AddKeysToAgent yes`, and `KexAlgorithms` (`mlkem768x25519-sha256` only for `github.com`; that name first for other hosts)
-- `.profile` -> stable `SSH_AUTH_SOCK` (`~/.ssh/agent/agent.sock`) + agent startup logic. `GIT_SSH_COMMAND` uses `~/.nix-profile/bin/ssh` when that client exists, because that OpenSSH implements the key exchange in `.ssh/config`.
+- `.ssh/config` -> `AddKeysToAgent yes` only. Ubuntu 24.04 OpenSSH 9.6 reads this file and rejects `mlkem768x25519-sha256` in it.
+- `.profile` -> stable `SSH_AUTH_SOCK` (`~/.ssh/agent/agent.sock`) + agent startup logic. When `~/.nix-profile/bin/ssh` exists, `GIT_SSH_COMMAND` uses that client and prepends `mlkem768x25519-sha256` to its default key-exchange list. Otherwise Git uses `ssh` with no key-exchange override.
 - `.config/jj/config.toml` -> `signing.backend = "ssh"`, `backends.ssh.program = "ssh-sign"`
 - `.gitconfig` -> `gpg.ssh.program = ssh-sign`
 - `scripts/ssh-sign` -> wrapper script in this repo. `.profile` puts `$DOTFILES_REPO/scripts` on PATH directly (no symlink, see `nix/home/dotfiles.nix`)
