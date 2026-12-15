@@ -35,7 +35,7 @@ identity() {
 }
 
 header "== packages owned by Home Manager (from ~/.nix-profile) =="
-for bin in rg bat eza fd fzf delta fastfetch duf gping hyperfine trip sshs cheat rip \
+for bin in rg bat eza fd fzf delta fastfetch duf gping hyperfine trip ssh sshs cheat rip \
 	jj nvim direnv tmux herdr; do
 	p=$(type -P "$bin" 2>/dev/null || true)
 	case "$p" in

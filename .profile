@@ -60,8 +60,16 @@ if command -v ssh-add >/dev/null 2>&1; then
 	unset _ssh_agent_sock
 fi
 
-# SSH signing
-export GIT_SSH_COMMAND="ssh -o UserKnownHostsFile=~/.ssh/known_hosts -o IdentitiesOnly=yes"
+# SSH signing. Use the Nix OpenSSH when it is installed: nixpkgs pins 10.6p2,
+# which implements the KexAlgorithms in .ssh/config. Ubuntu 24.04 apt OpenSSH
+# is 9.6p1 and rejects that name.
+if [ -x "$HOME/.nix-profile/bin/ssh" ]; then
+	_git_ssh="$HOME/.nix-profile/bin/ssh"
+else
+	_git_ssh=ssh
+fi
+export GIT_SSH_COMMAND="$_git_ssh -o UserKnownHostsFile=~/.ssh/known_hosts -o IdentitiesOnly=yes"
+unset _git_ssh
 
 # WSL config
 if [ -f "/etc/wsl.conf" ] || [ -n "$WSL_DISTRO_NAME" ]; then

@@ -54,6 +54,9 @@ in
 
     jujutsu
     jjui
+    # OpenSSH 10.6p2 from the pinned nixpkgs. Ubuntu 24.04 apt ships 9.6p1,
+    # which has no mlkem768x25519-sha256. .profile prefers this client.
+    openssh
     neovim
 
     yt-dlp

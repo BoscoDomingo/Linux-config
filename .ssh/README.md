@@ -15,11 +15,12 @@ This folder only tracks SSH client config used by this dotfiles repo.
 - Starts an agent if none is reachable.
 - Adds `~/.ssh/id_ed25519` only when missing.
 - Uses `/dev/tty` for interactive passphrase prompts when available.
+- The key stays Ed25519. `allowed_signers`, Git `signingKey`, and jj `signing.key` are these public keys. Ubuntu 24.04 `ssh-keygen` (OpenSSH 9.6) has no ML-DSA type, so the scripts keep the current path.
 
 ## Related files
 
-- `.ssh/config` -> `AddKeysToAgent yes`
-- `.profile` -> stable `SSH_AUTH_SOCK` (`~/.ssh/agent/agent.sock`) + agent startup logic
+- `.ssh/config` -> `AddKeysToAgent yes`, and `KexAlgorithms` (`mlkem768x25519-sha256` only for `github.com`; that name first for other hosts)
+- `.profile` -> stable `SSH_AUTH_SOCK` (`~/.ssh/agent/agent.sock`) + agent startup logic. `GIT_SSH_COMMAND` uses `~/.nix-profile/bin/ssh` when that client exists, because that OpenSSH implements the key exchange in `.ssh/config`.
 - `.config/jj/config.toml` -> `signing.backend = "ssh"`, `backends.ssh.program = "ssh-sign"`
 - `.gitconfig` -> `gpg.ssh.program = ssh-sign`
 - `scripts/ssh-sign` -> wrapper script in this repo. `.profile` puts `$DOTFILES_REPO/scripts` on PATH directly (no symlink, see `nix/home/dotfiles.nix`)
