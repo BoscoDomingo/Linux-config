@@ -46,12 +46,12 @@ for bin in rg bat eza fd fzf delta fastfetch duf gping hyperfine trip ssh sshs c
 done
 
 header "== openssh algorithms =="
-# Require the hybrid name on the client that KexAlgorithms uses.
+# .profile adds KexAlgorithms only on this binary.
 # Do not require ssh-mldsa44-ed25519 here. ssh-sign checks `ssh -Q key`
 # and falls back to Ed25519 when that name is absent.
-ssh_bin=$(type -P ssh 2>/dev/null || true)
-if [ -z "$ssh_bin" ]; then
-	no "ssh missing for -Q"
+ssh_bin="$HOME/.nix-profile/bin/ssh"
+if [ ! -x "$ssh_bin" ]; then
+	no "nix ssh missing for -Q ($ssh_bin)"
 elif "$ssh_bin" -Q kex 2>/dev/null | grep -qx mlkem768x25519-sha256; then
 	ok "ssh -Q kex includes mlkem768x25519-sha256"
 else

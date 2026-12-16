@@ -72,7 +72,12 @@ if [ "$replace_f" -eq 0 ] && [ "$key_path" = "$ed25519_key" ]; then
     for arg in "$@"; do
         if [ "$prev" = "-f" ]; then
             ftype=$(pub_type_of "$arg" || true)
-            if [ ! -r "$arg" ] || [ "$ftype" = "$pqc_type" ]; then
+            if [ "$ftype" != "$pqc_type" ]; then
+                ftype=$(pub_type_of "$arg.pub" || true)
+            fi
+            # A private key file does not start with the type name. Match the
+            # path, or the type on the sibling .pub.
+            if [ ! -r "$arg" ] || [ "$arg" = "$pqc_key" ] || [ "$ftype" = "$pqc_type" ]; then
                 replace_f=1
                 pubkey_path="$ed25519_key.pub"
             fi
