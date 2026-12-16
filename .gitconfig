@@ -3,6 +3,10 @@
   # [include]/[includeIf] blocks at the end of this file.
   name="Bosco Domingo"
   email = "boscodomingob@gmail.com"
+  # Existing Ed25519 signingKey. Inline, so git does not open a missing file.
+  # ssh-sign uses ~/.ssh/id_mldsa44_ed25519 when that private key is readable
+  # and ssh -Q key lists ssh-mldsa44-ed25519. Windows OpenSSH 10.4 cannot
+  # verify that type.
   signingKey = "key::ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBJ9uF4A1FF454eFAWhQab6uOuhtl6PVrvAez3AWuFLN Bosco Domingo"
 
 [core]

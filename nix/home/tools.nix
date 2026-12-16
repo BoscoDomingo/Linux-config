@@ -175,9 +175,11 @@ in
     # an SSH passphrase or credential prompt from blocking the switch; SSH and
     # command timeouts keep a stalled connection from hanging activation; a
     # failed fetch only skips the update.
+    # pkgs.openssh is at least 10.6p2 (see packages.nix). Its ssh -Q kex lists
+    # mlkem768x25519-sha256. The leading ^ keeps that client's other algorithms.
     utils_vcs() {
       env PATH="${lib.makeBinPath [ pkgs.git pkgs.openssh ]}:$PATH" GIT_TERMINAL_PROMPT=0 \
-        GIT_SSH_COMMAND="ssh -o BatchMode=yes -o ConnectTimeout=10 -o ServerAliveInterval=5 -o ServerAliveCountMax=2" \
+        GIT_SSH_COMMAND="ssh -o BatchMode=yes -o ConnectTimeout=10 -o ServerAliveInterval=5 -o ServerAliveCountMax=2 -o KexAlgorithms=^mlkem768x25519-sha256" \
         "$@"
     }
     jj="${pkgs.jujutsu}/bin/jj"

@@ -11,17 +11,18 @@ This folder only tracks SSH client config used by this dotfiles repo.
 
 ## Wrapper behavior
 
-- Checks whether the exact key from `~/.ssh/id_ed25519.pub` is already loaded.
+- Uses `~/.ssh/id_mldsa44_ed25519` when `ssh -Q key` lists `ssh-mldsa44-ed25519`, that private key is readable, and `.ssh/allowed_signers` contains its public key.
+- Uses `~/.ssh/id_ed25519` otherwise. Windows OpenSSH 10.4 does not list `ssh-mldsa44-ed25519`, so that case stays on Ed25519. The Ed25519 lines in `allowed_signers` stay.
 - Starts an agent if none is reachable.
-- Adds `~/.ssh/id_ed25519` only when missing.
+- Adds the chosen private key only when that public key is missing from the agent.
 - Uses `/dev/tty` for interactive passphrase prompts when available.
 
 ## Related files
 
-- `.ssh/config` -> `AddKeysToAgent yes`
-- `.profile` -> stable `SSH_AUTH_SOCK` (`~/.ssh/agent/agent.sock`) + agent startup logic
-- `.config/jj/config.toml` -> `signing.backend = "ssh"`, `backends.ssh.program = "ssh-sign"`
-- `.gitconfig` -> `gpg.ssh.program = ssh-sign`
+- `.ssh/config` -> `AddKeysToAgent yes` only. Ubuntu 24.04 OpenSSH 9.6 reads this file and rejects `mlkem768x25519-sha256` in it.
+- `.profile` -> stable `SSH_AUTH_SOCK` (`~/.ssh/agent/agent.sock`) + agent startup logic. When `~/.nix-profile/bin/ssh` exists, `GIT_SSH_COMMAND` uses that client and prepends `mlkem768x25519-sha256` to its default key-exchange list. Otherwise Git uses `ssh` with no key-exchange override.
+- `.config/jj/config.toml` -> `signing.key` stays `~/.ssh/id_ed25519`. The Windows scope stays `~/.ssh/id_ed25519.pub`. `signing.backend = "ssh"`, `backends.ssh.program = "ssh-sign"`.
+- `.gitconfig` -> `user.signingKey` stays the existing Ed25519 `key::` value. `gpg.ssh.program = ssh-sign`.
 - `scripts/ssh-sign` -> wrapper script in this repo. `.profile` puts `$DOTFILES_REPO/scripts` on PATH directly (no symlink, see `nix/home/dotfiles.nix`)
 
 ## Non-login shells

@@ -35,7 +35,7 @@ identity() {
 }
 
 header "== packages owned by Home Manager (from ~/.nix-profile) =="
-for bin in rg bat eza fd fzf delta fastfetch duf gping hyperfine trip sshs cheat rip \
+for bin in rg bat eza fd fzf delta fastfetch duf gping hyperfine trip ssh sshs cheat rip \
 	jj nvim direnv tmux herdr; do
 	p=$(type -P "$bin" 2>/dev/null || true)
 	case "$p" in
@@ -44,6 +44,19 @@ for bin in rg bat eza fd fzf delta fastfetch duf gping hyperfine trip sshs cheat
 	*) no "$bin -> $p (expected ~/.nix-profile)" ;;
 	esac
 done
+
+header "== openssh algorithms =="
+# .profile adds KexAlgorithms only on this binary.
+# Do not require ssh-mldsa44-ed25519 here. ssh-sign checks `ssh -Q key`
+# and falls back to Ed25519 when that name is absent.
+ssh_bin="$HOME/.nix-profile/bin/ssh"
+if [ ! -x "$ssh_bin" ]; then
+	no "nix ssh missing for -Q ($ssh_bin)"
+elif "$ssh_bin" -Q kex 2>/dev/null | grep -qx mlkem768x25519-sha256; then
+	ok "ssh -Q kex includes mlkem768x25519-sha256"
+else
+	no "ssh -Q kex missing mlkem768x25519-sha256 ($ssh_bin)"
+fi
 
 # CachyOS package builds must use its system toolchain, not Nix wrappers.
 if [ "${HOST:-}" = "cachyos" ] || grep -q '^ID=cachyos' /etc/os-release 2>/dev/null; then

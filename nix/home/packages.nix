@@ -18,8 +18,16 @@ let
         "$out/share/zsh-autocomplete/z-async/z-async"
     '';
   });
+  # At least OpenSSH 10.6p2. That build's ssh -Q kex lists
+  # mlkem768x25519-sha256. ssh -Q key lists ssh-mldsa44-ed25519.
+  # Signing uses that type. Ed25519 is the fallback when ssh -Q key does not.
+  opensshMinimum = "10.6p2";
+  opensshNewEnough = pkgs.lib.assertMsg
+    (pkgs.lib.versionAtLeast pkgs.openssh.version opensshMinimum)
+    "pkgs.openssh ${pkgs.openssh.version} is older than ${opensshMinimum}";
 
 in
+assert opensshNewEnough;
 {
   home.packages = with pkgs; [
     cheat
@@ -54,6 +62,10 @@ in
 
     jujutsu
     jjui
+    # Pinned by nix/flake.lock and opensshMinimum above. Ubuntu 24.04 apt
+    # is OpenSSH 9.6p1 and cannot offer these algorithms. .profile prefers
+    # this client over /usr/bin/ssh.
+    openssh
     neovim
 
     yt-dlp

@@ -229,11 +229,14 @@ Note that this is not necessary. You can always generate SSH keys on each device
 It is however likely more convenient. Do whatever you prefer!
 
 ```sh
+ssh-keygen -t mldsa44-ed25519 -C "boscodomingob@gmail.com"
 ssh-keygen -t ed25519 -C "boscodomingob@gmail.com"
 ```
-and add the public key to GitHub/services.
+
+The first command writes `~/.ssh/id_mldsa44_ed25519`. Its public key type is `ssh-mldsa44-ed25519`. Append that `.pub` line to `.ssh/allowed_signers` if it is not already there. Keep the Ed25519 lines. Git `signingKey` and jj `signing.key` stay the existing Ed25519 key, so they do not name a missing file. `ssh-sign` uses the composite key when that private key is readable and `ssh -Q key` lists `ssh-mldsa44-ed25519`. Windows OpenSSH 10.4 cannot verify that type.
 
 ```sh
+cat ~/.ssh/id_mldsa44_ed25519.pub
 cat ~/.ssh/id_ed25519.pub
 ```
 

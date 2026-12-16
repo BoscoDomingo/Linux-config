@@ -71,6 +71,8 @@ tools need a personal rule that comes **after** the work rule:
 
 ## Examples
 
+The baseline `signingKey` is the existing Ed25519 key. `ssh-sign` uses `~/.ssh/id_mldsa44_ed25519` when that private key is readable and `ssh -Q key` lists `ssh-mldsa44-ed25519`. Windows OpenSSH 10.4 cannot verify that type.
+
 Machine default (work laptop) — `overrides/git/local.gitconfig`:
 
 ```gitconfig

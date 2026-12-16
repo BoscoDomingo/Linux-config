@@ -9,6 +9,9 @@ email = "boscodomingob@gmail.com"
 [signing]
 behavior = "keep"
 backend = "ssh"
+# Existing Ed25519 key. ssh-sign uses ~/.ssh/id_mldsa44_ed25519 when that
+# private key is readable and ssh -Q key lists ssh-mldsa44-ed25519.
+# Windows OpenSSH 10.4 cannot verify that type.
 key = "~/.ssh/id_ed25519"
 
 [signing.backends.ssh]
@@ -18,6 +21,7 @@ program = "ssh-sign"                       # Should be in dotfiles repo
 [[--scope]]
 --when.platforms = ["windows"]
 
+# Windows OpenSSH 10.4 does not list ssh-mldsa44-ed25519.
 [--scope.signing]
 key = "~/.ssh/id_ed25519.pub"
 
