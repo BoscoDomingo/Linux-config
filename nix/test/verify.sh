@@ -47,8 +47,8 @@ done
 
 header "== openssh algorithms =="
 # Require the hybrid name on the client that KexAlgorithms uses.
-# Do not require ssh-mldsa44-ed25519. Windows OpenSSH 10.4 cannot produce
-# that name, and signing stays Ed25519.
+# Do not require ssh-mldsa44-ed25519 here. ssh-sign checks `ssh -Q key`
+# and falls back to Ed25519 when that name is absent.
 ssh_bin=$(type -P ssh 2>/dev/null || true)
 if [ -z "$ssh_bin" ]; then
 	no "ssh missing for -Q"

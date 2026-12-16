@@ -11,11 +11,11 @@ This folder only tracks SSH client config used by this dotfiles repo.
 
 ## Wrapper behavior
 
-- Checks whether the exact key from `~/.ssh/id_ed25519.pub` is already loaded.
+- Uses `~/.ssh/id_mldsa44_ed25519` when `ssh -Q key` lists `ssh-mldsa44-ed25519`, that private key is readable, and `.ssh/allowed_signers` contains its public key.
+- Uses `~/.ssh/id_ed25519` otherwise. Windows OpenSSH 10.4 does not list `ssh-mldsa44-ed25519`, so that case stays on Ed25519. The Ed25519 lines in `allowed_signers` stay.
 - Starts an agent if none is reachable.
-- Adds `~/.ssh/id_ed25519` only when missing.
+- Adds the chosen private key only when that public key is missing from the agent.
 - Uses `/dev/tty` for interactive passphrase prompts when available.
-- The signing key stays `~/.ssh/id_ed25519`. OpenSSH 10.6 `ssh -Q key` lists `ssh-mldsa44-ed25519`. Windows OpenSSH 10.4 lists `ssh-mldsa44-ed25519@openssh.com`. `.ssh/allowed_signers` is the Windows verifier, so neither composite name is required.
 
 ## Related files
 

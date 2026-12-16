@@ -9,9 +9,9 @@ email = "boscodomingob@gmail.com"
 [signing]
 behavior = "keep"
 backend = "ssh"
-# Ed25519. OpenSSH 10.6 lists ssh-mldsa44-ed25519. Windows OpenSSH 10.4
-# lists ssh-mldsa44-ed25519@openssh.com. allowed_signers is shared.
-key = "~/.ssh/id_ed25519"
+# ssh-mldsa44-ed25519. ssh-sign uses ~/.ssh/id_ed25519 when this ssh -Q key
+# does not list that type, or the private key is not readable.
+key = "~/.ssh/id_mldsa44_ed25519"
 
 [signing.backends.ssh]
 allowed-signers = "~/.ssh/allowed_signers"
@@ -20,6 +20,7 @@ program = "ssh-sign"                       # Should be in dotfiles repo
 [[--scope]]
 --when.platforms = ["windows"]
 
+# Windows OpenSSH 10.4 does not list ssh-mldsa44-ed25519.
 [--scope.signing]
 key = "~/.ssh/id_ed25519.pub"
 

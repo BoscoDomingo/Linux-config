@@ -20,7 +20,7 @@ let
   });
   # At least OpenSSH 10.6p2. That build's ssh -Q kex lists
   # mlkem768x25519-sha256. ssh -Q key lists ssh-mldsa44-ed25519.
-  # Windows OpenSSH 10.4 does not list that name. Signing stays Ed25519.
+  # Signing uses that type. Ed25519 is the fallback when ssh -Q key does not.
   opensshMinimum = "10.6p2";
   opensshNewEnough = pkgs.lib.assertMsg
     (pkgs.lib.versionAtLeast pkgs.openssh.version opensshMinimum)

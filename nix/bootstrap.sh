@@ -142,8 +142,8 @@ overrides/ tree (see Documentation/machine-overrides.md):
   # overrides/patches/enabled      (bare-metal Arch system patches)
 
 Then: bash ~/dotfiles/nix/bootstrap.sh   # refreshes symlinks + brew bundle
-      ssh-keygen -t ed25519 -C "you@work.example"   # private key never committed
-      # OpenSSH 10.6 and Windows OpenSSH 10.4 publish different composite
-      # signature names. allowed_signers is shared, so do not generate one here.
+      ssh-keygen -t mldsa44-ed25519 -C "you@work.example"  # default signing key
+      ssh-keygen -t ed25519 -C "you@work.example"          # fallback; private keys are never committed
+      # Append id_mldsa44_ed25519.pub to .ssh/allowed_signers. Keep the Ed25519 lines.
 EOF
 printf '\033[0m'
