@@ -71,7 +71,7 @@ tools need a personal rule that comes **after** the work rule:
 
 ## Examples
 
-The baseline signing key is `ssh-mldsa44-ed25519`. A machine override can still name an Ed25519 key. `ssh-sign` uses that key when this `ssh -Q key` does not list `ssh-mldsa44-ed25519`.
+The baseline `signingKey` is the existing Ed25519 key. `ssh-sign` uses `~/.ssh/id_mldsa44_ed25519` when that private key is readable and `ssh -Q key` lists `ssh-mldsa44-ed25519`. Windows OpenSSH 10.4 cannot verify that type.
 
 Machine default (work laptop) — `overrides/git/local.gitconfig`:
 

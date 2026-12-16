@@ -37,6 +37,20 @@ pub_type_of() {
     awk 'NR == 1 { print $1 }' "$1"
 }
 
+# -f on verify and find-principals is allowed_signers, not the signing key.
+is_sign=0
+prev=
+for arg in "$@"; do
+    if [ "$prev" = "-Y" ] && [ "$arg" = "sign" ]; then
+        is_sign=1
+        break
+    fi
+    prev=$arg
+done
+if [ "$is_sign" -eq 0 ]; then
+    exec ssh-keygen "$@"
+fi
+
 # Replace -f only when this script chooses the key. A usable -f from git or jj
 # is left alone so an existing Ed25519 signingKey still signs.
 replace_f=0

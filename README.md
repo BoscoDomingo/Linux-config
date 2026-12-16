@@ -233,7 +233,7 @@ ssh-keygen -t mldsa44-ed25519 -C "boscodomingob@gmail.com"
 ssh-keygen -t ed25519 -C "boscodomingob@gmail.com"
 ```
 
-The first command writes `~/.ssh/id_mldsa44_ed25519`. Its public key type is `ssh-mldsa44-ed25519`. That key is the git, jj, and `ssh-sign` default. Append the `.pub` line to `.ssh/allowed_signers` if it is not already there. Keep the Ed25519 lines. `ssh-sign` uses the Ed25519 key when `ssh -Q key` does not list `ssh-mldsa44-ed25519`.
+The first command writes `~/.ssh/id_mldsa44_ed25519`. Its public key type is `ssh-mldsa44-ed25519`. Append that `.pub` line to `.ssh/allowed_signers` if it is not already there. Keep the Ed25519 lines. Git `signingKey` and jj `signing.key` stay the existing Ed25519 key, so they do not name a missing file. `ssh-sign` uses the composite key when that private key is readable and `ssh -Q key` lists `ssh-mldsa44-ed25519`. Windows OpenSSH 10.4 cannot verify that type.
 
 ```sh
 cat ~/.ssh/id_mldsa44_ed25519.pub

@@ -9,9 +9,10 @@ email = "boscodomingob@gmail.com"
 [signing]
 behavior = "keep"
 backend = "ssh"
-# ssh-mldsa44-ed25519. ssh-sign uses ~/.ssh/id_ed25519 when this ssh -Q key
-# does not list that type, or the private key is not readable.
-key = "~/.ssh/id_mldsa44_ed25519"
+# Existing Ed25519 key. ssh-sign uses ~/.ssh/id_mldsa44_ed25519 when that
+# private key is readable and ssh -Q key lists ssh-mldsa44-ed25519.
+# Windows OpenSSH 10.4 cannot verify that type.
+key = "~/.ssh/id_ed25519"
 
 [signing.backends.ssh]
 allowed-signers = "~/.ssh/allowed_signers"

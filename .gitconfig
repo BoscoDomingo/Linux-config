@@ -3,10 +3,11 @@
   # [include]/[includeIf] blocks at the end of this file.
   name="Bosco Domingo"
   email = "boscodomingob@gmail.com"
-  # ssh-mldsa44-ed25519 from `ssh-keygen -t mldsa44-ed25519`.
-  # ssh-sign uses the Ed25519 key when this ssh -Q key does not list that type,
-  # or ~/.ssh/id_mldsa44_ed25519 is not readable. The private key is not in git.
-  signingKey = "key::ssh-mldsa44-ed25519 AAAAE3NzaC1tbGRzYTQ0LWVkMjU1MTkAAAVAPbYFqRnytPrPPHB50hnGaHtmSjvHrK5qDmxZmhekaXhOt3TCCQZ56t3nAJFs0Nai0BQ2qqQO3rpR90J7XmhnPpjrjnwwfmMzT+TtaNZI2bJmNK8Jez3YTtn666LYJH2ULqyF+tG/OxXNPnCZ1vUqLDZ8b434hk33pz3KHx7cwuS25VyVEmA3u6Z5w9yD0D2wBCVU+xCaV5A6Lb8Kops2LfTRiEZ1G61IoFwP7/M6TsbBiGrUG6aGrPQ85pOGpvd2+6xjQvMWmgsKRk4MD2n1lZoHaHU+Zh7qjqrfEsDAZl5dH6cMyvfkBxD54LaUhADnSt/JgEsITgZfWzOCwt14XPVokET8pxgA5fbRd+J7OYL1W4EeZIgK05F1DcNngehIvYiNRGmNnjCGYZ0lfxq491wLURJqoAmxYa4ZNg4ocjbpq4X8jMwKRT8dHg4Vb4GVb6CiZZLYUI1lP/TzYNFwQU0o+DdtQF8SX71KIu1OcQkg/QD3Fgs3smYoBN42+a07yuF+7SRW/Zbs3jE47rxFPQHLS4ik++I/M6GKCHdZXXl5pPoUHpw5g2YU/dgupqdcwePO2+sTG6qFYmNjIcN1SSarkDgbnCte9lJGnvg8IBoPD7Ue7oSasQD+Gi/TTaHWj8c+7VVG5wdnxVZvPRWvKtFCki6Oo1aTYE94gUn1xRKECvu7T1RoL4JqP9Rev0sxSniffx9Q9Pk4A8/RzrLmPplV3FKKIN86jRYs67IXkEqNo01Un6hWmB7e06A0rsWh0nDPx6U3AgSNgqnn6W2FPR3MfuJaxp9yghD6hNGLMyIc/RTM/paBm0p0InsO+gCvjcMlT6ZyYiiuY2XQm6WCbvxCsShqDtAlK6BFv06U/cA1tAXFMd30gLOBIsBTo44GbAJbOIdv+yOY5XU8gFYmpXZrAAdA2WhvExLLpNKwypUx+jpYODy6K08TytAxvHWUyJa3WUys6LGCawNnnVQOqvfU8LYH+UnOxBL/fNjfZTCq0iehlUV7+CnHgLlzwIzKo+RGFXd4mYWwa7lgnDAbEFhXZFWgq1MZ8+ZogyZN2LRDFBKl1S7kiGdeGJSNvUJCFyBC5MoJPlnRVsxqtn5s1YsqmcZUM21sB64fXGTywL1xisUA7QDxcsBL3QE+j/2XptrDj8EDpAqV1y90/j7xrnwmKe5d/q/50L2ksGuBQy9PjHimTaqXW5IBqVtLsqaAH6EESC8VmjTjWprKK9Y4cKJ9IpnBuf9MqeXigXMEOv+IXbM1KuUwBcxSdVs9zD1gptSQXgDSaSa61UQtNTyfZhR3Tet5o1/xAxwRXwCu4j2XpJLs2GZMX6POfolF4HvvedgQRi9j1Vaq2S4VFzWI4fgzkGWV+/FT44S7JSRP3r4FEMD/mlnbFEnRbYEDA/Vhl/Ei7dyXk088Q0ET3ig2yYba7RXuzMvZMfM1apjJhMHIDJwqjvrGPVFSZmQ2Snfm9fb0OxtoggV4cnGn5FURsEUPsRGMkAAFcN7u/xOPuSz/SniicfKtaaU1VyuR1yM22Al5kLrk5T2F21x5FeDea6jdUjfYQjDaTKpLU37xF6YXRpFOaTCe2oVdKKAuoTh8HQpUWWvY0AslexZ4mL79XfMTotebCnhOw+8AwMrndxOdK1H9cQ92NjMdfnG2hXPnpjcrY3ejoo0uKoaAfnvJno9pTCOt/Wo/GC20TPWf7NfsBJR6a4GgoF+4Li51/m1Aj9A1UwWNdrCYHnjyJx7d+11lD8xIrbJoe7ARvVyCKej1dkb7mHilcCqPN0XAS5UN Bosco Domingo"
+  # Existing Ed25519 signingKey. Inline, so git does not open a missing file.
+  # ssh-sign uses ~/.ssh/id_mldsa44_ed25519 when that private key is readable
+  # and ssh -Q key lists ssh-mldsa44-ed25519. Windows OpenSSH 10.4 cannot
+  # verify that type.
+  signingKey = "key::ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBJ9uF4A1FF454eFAWhQab6uOuhtl6PVrvAez3AWuFLN Bosco Domingo"
 
 [core]
   editor = nvim
