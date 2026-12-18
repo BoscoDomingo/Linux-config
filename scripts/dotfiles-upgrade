@@ -161,7 +161,7 @@ flake_lock_changed() {
 		changed="$(cd "$REPO" && jj --no-pager diff --summary nix/flake.lock 2>/dev/null || true)"
 		;;
 	git)
-		changed="$(cd "$REPO" && git status --porcelain -- nix/flake.lock 2>/dev/null || true)"
+		changed="$(cd "$REPO" && git status --porcelain --untracked-files=no -- nix/flake.lock 2>/dev/null || true)"
 		;;
 	esac
 	[ -n "$changed" ]

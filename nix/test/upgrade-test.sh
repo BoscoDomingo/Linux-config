@@ -87,6 +87,10 @@ cat >"$FAKE_BIN/git" <<'EOF'
 #!/bin/bash
 set -eu
 if [ "${1:-}" = "status" ]; then
+	if [ "$*" != "status --porcelain --untracked-files=no -- nix/flake.lock" ]; then
+		printf 'unexpected git status args: %s\n' "$*" >&2
+		exit 1
+	fi
 	if [ "${UPGRADE_TEST_FLAKE_CHANGED:-0}" -eq 1 ]; then
 		printf ' M nix/flake.lock\n'
 	fi
