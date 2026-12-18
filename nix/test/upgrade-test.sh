@@ -266,6 +266,20 @@ case "$output" in
 esac
 assert_equal "$(<"$LOG")" "$UPDATE"$'\n'"bootstrap" 'unchanged flake.lock command log'
 
+# Missing baseline identity refuses to commit rather than using an ambient identity.
+mv "$FIXTURE/.gitconfig" "$TMP/gitconfig.disabled"
+reset_case
+mkdir -p "$FIXTURE/.jj"
+FLAKE_CHANGED=1
+if printf 'n\ny\n' | run_upgrade "$FAKE_BIN" >/dev/null 2>&1; then
+	fail 'commit without baseline identity succeeded'
+else
+	assert_equal "$?" 1 'commit without baseline identity exit status'
+fi
+FLAKE_CHANGED=0
+assert_equal "$(<"$LOG")" "$UPDATE"$'\n'"bootstrap" 'commit without baseline identity command log'
+mv "$TMP/gitconfig.disabled" "$FIXTURE/.gitconfig"
+
 # System package manager precedence and commands: yay, apt-get, dnf.
 reset_case
 enable_sys_mgr yay pacman

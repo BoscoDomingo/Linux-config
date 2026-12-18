@@ -199,23 +199,19 @@ commit_flake_lock() {
 	# lives under a work-identity path such as ~/repos/ (see AGENTS.md).
 	personal_name="$(read_baseline_identity user.name)"
 	personal_email="$(read_baseline_identity user.email)"
+	if [ -z "$personal_name" ] || [ -z "$personal_email" ]; then
+		printf 'dotfiles-upgrade: missing user.name or user.email in %s/.gitconfig; skipping commit\n' "$REPO" >&2
+		return 1
+	fi
 	case "$vcs" in
 	jj)
-		if [ -n "$personal_name" ]; then
-			(cd "$REPO" && jj config set --repo user.name "$personal_name") || return 1
-		fi
-		if [ -n "$personal_email" ]; then
-			(cd "$REPO" && jj config set --repo user.email "$personal_email") || return 1
-		fi
+		(cd "$REPO" && jj config set --repo user.name "$personal_name") || return 1
+		(cd "$REPO" && jj config set --repo user.email "$personal_email") || return 1
 		(cd "$REPO" && jj commit --reset-author -m "$COMMIT_MSG" nix/flake.lock)
 		;;
 	git)
-		if [ -n "$personal_name" ]; then
-			(cd "$REPO" && git config --local user.name "$personal_name") || return 1
-		fi
-		if [ -n "$personal_email" ]; then
-			(cd "$REPO" && git config --local user.email "$personal_email") || return 1
-		fi
+		(cd "$REPO" && git config --local user.name "$personal_name") || return 1
+		(cd "$REPO" && git config --local user.email "$personal_email") || return 1
 		(cd "$REPO" && git commit --only -m "$COMMIT_MSG" -- nix/flake.lock)
 		;;
 	esac
