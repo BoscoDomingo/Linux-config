@@ -23,6 +23,7 @@ mkdir -p "$FIXTURE/nix" "$FAKE_BIN" "$HOME_DIR/.local/bin" "$HOME_DIR/.bun/insta
 printf '# fixture\n' >"$FIXTURE/nix/flake.nix"
 printf '{}\n' >"$FIXTURE/nix/flake.lock"
 printf '{}\n' >"$HOME_DIR/.bun/install/global/package.json"
+printf '[user]\n\tname = "Bosco Domingo"\n\temail = "boscodomingob@gmail.com"\n' >"$FIXTURE/.gitconfig"
 
 make_logger() {
 	local path=$1 name=$2
@@ -53,7 +54,16 @@ printf '%s' "${NIX_CONFIG-}" > "$UPGRADE_TEST_BOOTSTRAP_CONFIG"
 printf '%s' "${HOST-}" > "$UPGRADE_TEST_BOOTSTRAP_HOST"
 EOF
 
-make_logger "$HOME_DIR/.local/bin/mise" "mise"
+cat >"$HOME_DIR/.local/bin/mise" <<'EOF'
+#!/bin/bash
+set -eu
+if [ "$PWD" != "$HOME" ]; then
+	printf 'mise ran in %s instead of %s\n' "$PWD" "$HOME" >&2
+	exit 1
+fi
+printf 'mise %s\n' "$*" >> "$UPGRADE_TEST_LOG"
+EOF
+chmod +x "$HOME_DIR/.local/bin/mise"
 make_logger "$FAKE_BIN/brew" "brew"
 make_logger "$FAKE_BIN/pnpm" "pnpm"
 make_logger "$FAKE_BIN/npm" "npm"
@@ -87,6 +97,13 @@ EOF
 cat >"$FAKE_BIN/git" <<'EOF'
 #!/bin/bash
 set -eu
+if [ "${1:-}" = "config" ] && [ "${2:-}" = "--file" ]; then
+	case "${4:-}" in
+	user.name) printf 'Bosco Domingo\n' ;;
+	user.email) printf 'boscodomingob@gmail.com\n' ;;
+	esac
+	exit 0
+fi
 if [ "${1:-}" = "status" ]; then
 	if [ "$*" != "status --porcelain --untracked-files=no -- nix/flake.lock" ]; then
 		printf 'unexpected git status args: %s\n' "$*" >&2
@@ -200,6 +217,9 @@ assert_file "$UPGRADE_TEST_BOOTSTRAP_CONFIG" "$EXPECTED_CONFIG"
 assert_file "$UPGRADE_TEST_HOST" "$HOST"
 assert_file "$UPGRADE_TEST_BOOTSTRAP_HOST" "$HOST"
 
+JJ_COMMIT="jj ($FIXTURE) config set --repo user.name Bosco Domingo"$'\n'"jj ($FIXTURE) config set --repo user.email boscodomingob@gmail.com"$'\n'"jj ($FIXTURE) commit --reset-author -m chore(nix): update flakes nix/flake.lock"
+GIT_COMMIT="git ($FIXTURE) config --local user.name Bosco Domingo"$'\n'"git ($FIXTURE) config --local user.email boscodomingob@gmail.com"$'\n'"git ($FIXTURE) commit --only -m chore(nix): update flakes -- nix/flake.lock"
+
 # Interactive default Y (empty Enter replies) runs system packages, all detected
 # global managers, and commits nix/flake.lock via jj when .jj exists.
 reset_case
@@ -209,7 +229,7 @@ FLAKE_CHANGED=1
 output="$(printf '\n\n\n' | run_upgrade "$FAKE_BIN")"
 FLAKE_CHANGED=0
 assert_equal "$(<"$LOG")" \
-	"$UPDATE"$'\n'"bootstrap"$'\n'"paru -Syu"$'\n'"$ALL_GLOBALS"$'\n'"jj ($FIXTURE) commit -m chore(nix): update flakes nix/flake.lock" \
+	"$UPDATE"$'\n'"bootstrap"$'\n'"paru -Syu"$'\n'"$ALL_GLOBALS"$'\n'"$JJ_COMMIT" \
 	'interactive default Y command log'
 assert_contains "$output" 'Update system packages (paru -Syu)? [Y/n]' 'system prompt'
 assert_contains "$output" 'Update global packages (mise, brew, pnpm, bun, npm, uv, pipx, cargo)? [Y/n]' 'global prompt'
@@ -232,7 +252,7 @@ FLAKE_CHANGED=1
 output="$(printf 'y\nn\ny\n' | run_upgrade "$FAKE_BIN")"
 FLAKE_CHANGED=0
 assert_equal "$(<"$LOG")" \
-	"$UPDATE"$'\n'"bootstrap"$'\n'"sudo pacman -Syu"$'\n'"git ($FIXTURE) commit --only -m chore(nix): update flakes -- nix/flake.lock" \
+	"$UPDATE"$'\n'"bootstrap"$'\n'"sudo pacman -Syu"$'\n'"$GIT_COMMIT" \
 	'git commit command log'
 assert_contains "$output" 'Commit nix/flake.lock with "chore(nix): update flakes" (git)? [Y/n]' 'git commit prompt'
 
@@ -333,7 +353,7 @@ fi
 BUN_FAIL=0
 FLAKE_CHANGED=0
 assert_equal "$(<"$LOG")" \
-	"$UPDATE"$'\n'"bootstrap"$'\n'"$ALL_GLOBALS"$'\n'"jj ($FIXTURE) commit -m chore(nix): update flakes nix/flake.lock" \
+	"$UPDATE"$'\n'"bootstrap"$'\n'"$ALL_GLOBALS"$'\n'"$JJ_COMMIT" \
 	'failed optional manager continues command log'
 
 # An unknown option fails before any update command runs.

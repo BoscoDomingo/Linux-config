@@ -140,7 +140,9 @@ detect_global_managers() {
 }
 
 upgrade_mise() {
-	"$mise_bin" self-update --yes && "$mise_bin" upgrade --yes
+	# Run from $HOME so a project's mise.toml or .tool-versions in the caller's
+	# directory does not override the global tool definitions.
+	(cd "$HOME" && "$mise_bin" self-update --yes && "$mise_bin" upgrade --yes)
 }
 
 upgrade_brew() {
@@ -184,13 +186,36 @@ flake_lock_changed() {
 	[ -n "$changed" ]
 }
 
+read_baseline_identity() {
+	local key="$1"
+	if [ -f "$REPO/.gitconfig" ] && command -v git >/dev/null 2>&1; then
+		git config --file "$REPO/.gitconfig" "$key" 2>/dev/null || true
+	fi
+}
+
 commit_flake_lock() {
-	local vcs="$1"
+	local vcs="$1" personal_name personal_email
+	# Keep dotfiles commits on the repo's personal identity even if DOTFILES_REPO
+	# lives under a work-identity path such as ~/repos/ (see AGENTS.md).
+	personal_name="$(read_baseline_identity user.name)"
+	personal_email="$(read_baseline_identity user.email)"
 	case "$vcs" in
 	jj)
-		(cd "$REPO" && jj commit -m "$COMMIT_MSG" nix/flake.lock)
+		if [ -n "$personal_name" ]; then
+			(cd "$REPO" && jj config set --repo user.name "$personal_name") || return 1
+		fi
+		if [ -n "$personal_email" ]; then
+			(cd "$REPO" && jj config set --repo user.email "$personal_email") || return 1
+		fi
+		(cd "$REPO" && jj commit --reset-author -m "$COMMIT_MSG" nix/flake.lock)
 		;;
 	git)
+		if [ -n "$personal_name" ]; then
+			(cd "$REPO" && git config --local user.name "$personal_name") || return 1
+		fi
+		if [ -n "$personal_email" ]; then
+			(cd "$REPO" && git config --local user.email "$personal_email") || return 1
+		fi
 		(cd "$REPO" && git commit --only -m "$COMMIT_MSG" -- nix/flake.lock)
 		;;
 	esac
