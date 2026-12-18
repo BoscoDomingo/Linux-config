@@ -1,17 +1,193 @@
 #!/usr/bin/env bash
-# Update Nix-managed tools from any directory.
+# Update Nix-managed tools from any directory, and suggest updating system
+# packages, global package managers, and committing nix/flake.lock.
 #
 #   dotfiles-upgrade
 #   dotfiles-upgrade --all
 set -euo pipefail
 
+COMMIT_MSG="chore(nix): update flakes"
+
 usage() {
 	cat <<'EOF'
 Usage: dotfiles-upgrade [-a|--all]
 
-Update Nix inputs and apply the Home Manager configuration.
-With --all, also upgrade mise and Homebrew tools.
+Update Nix inputs and apply the Home Manager configuration, then prompt
+(default Y) to update system packages, global package managers (mise,
+Homebrew, pnpm, bun, npm, uv, pipx, cargo), and commit nix/flake.lock.
+With --all, run detected system and global package upgrades without prompting.
 EOF
+}
+
+header() {
+	printf '\033[35m== %s ==\033[0m\n' "$1"
+}
+
+# Default to yes on an empty reply; return false on EOF so non-interactive
+# invocations do not trigger privileged upgrades or commits unexpectedly.
+confirm() {
+	local prompt="$1" reply=""
+	printf '\033[33m%s [Y/n]\033[0m ' "$prompt"
+	if ! IFS= read -r reply; then
+		printf '\n'
+		return 1
+	fi
+	case "$reply" in
+	"" | [Yy] | [Yy][Ee][Ss]) return 0 ;;
+	*) return 1 ;;
+	esac
+}
+
+join_by_comma() {
+	local out="" item
+	for item in "$@"; do
+		out="${out:+$out, }$item"
+	done
+	printf '%s\n' "$out"
+}
+
+failed_steps=()
+run_optional_step() {
+	local label="$1"
+	shift
+	header "$label"
+	if ! "$@"; then
+		printf '\033[33mwarning: %s failed\033[0m\n' "$label" >&2
+		failed_steps+=("$label")
+	fi
+}
+
+detect_system_manager() {
+	if command -v paru >/dev/null 2>&1; then
+		printf 'paru\n'
+	elif command -v yay >/dev/null 2>&1; then
+		printf 'yay\n'
+	elif command -v pacman >/dev/null 2>&1; then
+		printf 'pacman\n'
+	elif command -v apt-get >/dev/null 2>&1; then
+		printf 'apt-get\n'
+	elif command -v dnf >/dev/null 2>&1; then
+		printf 'dnf\n'
+	fi
+}
+
+system_manager_label() {
+	case "$1" in
+	paru) printf 'paru -Syu\n' ;;
+	yay) printf 'yay -Syu\n' ;;
+	pacman) printf 'sudo pacman -Syu\n' ;;
+	apt-get) printf 'sudo apt-get update && sudo apt-get upgrade\n' ;;
+	dnf) printf 'sudo dnf upgrade\n' ;;
+	esac
+}
+
+run_privileged() {
+	if [ "$EUID" -eq 0 ] && ! command -v sudo >/dev/null 2>&1; then
+		"$@"
+	else
+		sudo "$@"
+	fi
+}
+
+upgrade_system_packages() {
+	case "$1" in
+	paru) paru -Syu ;;
+	yay) yay -Syu ;;
+	pacman) run_privileged pacman -Syu ;;
+	apt-get) run_privileged apt-get update && run_privileged apt-get upgrade ;;
+	dnf) run_privileged dnf upgrade ;;
+	esac
+}
+
+resolve_mise() {
+	if [ -x "$HOME/.local/bin/mise" ]; then
+		printf '%s\n' "$HOME/.local/bin/mise"
+	elif command -v mise >/dev/null 2>&1; then
+		command -v mise
+	fi
+}
+
+detect_global_managers() {
+	global_managers=()
+	mise_bin="$(resolve_mise)"
+	if [ -n "$mise_bin" ]; then global_managers+=("mise"); fi
+	if command -v brew >/dev/null 2>&1; then global_managers+=("brew"); fi
+	if command -v pnpm >/dev/null 2>&1; then global_managers+=("pnpm"); fi
+	if command -v bun >/dev/null 2>&1; then global_managers+=("bun"); fi
+	if command -v npm >/dev/null 2>&1; then global_managers+=("npm"); fi
+	if command -v uv >/dev/null 2>&1; then global_managers+=("uv"); fi
+	if command -v pipx >/dev/null 2>&1; then global_managers+=("pipx"); fi
+	if command -v cargo >/dev/null 2>&1 && command -v cargo-install-update >/dev/null 2>&1; then
+		global_managers+=("cargo")
+	fi
+}
+
+upgrade_mise() {
+	"$mise_bin" self-update --yes && "$mise_bin" upgrade --yes
+}
+
+upgrade_brew() {
+	brew update && brew upgrade
+}
+
+upgrade_global_managers() {
+	local mgr
+	for mgr in "${global_managers[@]}"; do
+		case "$mgr" in
+		mise) run_optional_step "updating mise" upgrade_mise ;;
+		brew) run_optional_step "updating Homebrew" upgrade_brew ;;
+		pnpm) run_optional_step "updating pnpm globals" pnpm update -g --latest ;;
+		bun) run_optional_step "updating bun globals" bun update -g --latest ;;
+		npm) run_optional_step "updating npm globals" npm update -g ;;
+		uv) run_optional_step "updating uv tools" uv tool upgrade --all ;;
+		pipx) run_optional_step "updating pipx packages" pipx upgrade-all ;;
+		cargo) run_optional_step "updating cargo binaries" cargo install-update -a ;;
+		esac
+	done
+}
+
+detect_repo_vcs() {
+	if [ -d "$REPO/.jj" ] && command -v jj >/dev/null 2>&1; then
+		printf 'jj\n'
+	elif { [ -d "$REPO/.git" ] || [ -f "$REPO/.git" ]; } && command -v git >/dev/null 2>&1; then
+		printf 'git\n'
+	fi
+}
+
+flake_lock_changed() {
+	local vcs="$1" changed=""
+	case "$vcs" in
+	jj)
+		changed="$(cd "$REPO" && jj --no-pager diff --summary nix/flake.lock 2>/dev/null || true)"
+		;;
+	git)
+		changed="$(cd "$REPO" && git status --porcelain -- nix/flake.lock 2>/dev/null || true)"
+		;;
+	esac
+	[ -n "$changed" ]
+}
+
+commit_flake_lock() {
+	local vcs="$1"
+	case "$vcs" in
+	jj)
+		(cd "$REPO" && jj commit -m "$COMMIT_MSG" nix/flake.lock)
+		;;
+	git)
+		(cd "$REPO" && git commit --only -m "$COMMIT_MSG" -- nix/flake.lock)
+		;;
+	esac
+}
+
+suggest_commit() {
+	local vcs
+	vcs="$(detect_repo_vcs)"
+	if [ -z "$vcs" ] || ! flake_lock_changed "$vcs"; then
+		return 0
+	fi
+	if confirm "Commit nix/flake.lock with \"$COMMIT_MSG\" ($vcs)?"; then
+		run_optional_step "committing nix/flake.lock ($vcs)" commit_flake_lock "$vcs"
+	fi
 }
 
 all=0
@@ -45,23 +221,30 @@ fi
 export NIX_CONFIG="experimental-features = nix-command flakes
 ${NIX_CONFIG:-}"
 
-printf '\033[35m== updating Nix inputs ==\033[0m\n'
+header "updating Nix inputs"
 nix flake update --flake "$REPO/nix"
 
-printf '\033[35m== applying Home Manager configuration ==\033[0m\n'
+header "applying Home Manager configuration"
 bash "$REPO/nix/bootstrap.sh"
 
-if [ "$all" -eq 1 ]; then
-	printf '\033[35m== updating mise ==\033[0m\n'
-	"$HOME/.local/bin/mise" self-update --yes
-	"$HOME/.local/bin/mise" upgrade --yes
-
-	brew_bin="$(command -v brew || true)"
-	if [ -n "$brew_bin" ]; then
-		printf '\033[35m== updating Homebrew ==\033[0m\n'
-		"$brew_bin" update
-		"$brew_bin" upgrade
-	else
-		printf '\033[35m== Homebrew not found; skipping ==\033[0m\n'
+sys_mgr="$(detect_system_manager)"
+if [ -n "$sys_mgr" ]; then
+	if [ "$all" -eq 1 ] || confirm "Update system packages ($(system_manager_label "$sys_mgr"))?"; then
+		run_optional_step "updating system packages ($sys_mgr)" upgrade_system_packages "$sys_mgr"
 	fi
+fi
+
+detect_global_managers
+if [ "${#global_managers[@]}" -gt 0 ]; then
+	global_list="$(join_by_comma "${global_managers[@]}")"
+	if [ "$all" -eq 1 ] || confirm "Update global packages ($global_list)?"; then
+		upgrade_global_managers
+	fi
+fi
+
+suggest_commit
+
+if [ "${#failed_steps[@]}" -gt 0 ]; then
+	printf '\033[31mdotfiles-upgrade: failed steps: %s\033[0m\n' "$(join_by_comma "${failed_steps[@]}")" >&2
+	exit 1
 fi

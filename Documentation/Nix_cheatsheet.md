@@ -93,8 +93,17 @@ HOST=arch-wsl dotfiles-upgrade
 ```
 
 This updates `nix/flake.lock`, then applies the new Home Manager generation.
-Use `dotfiles-upgrade --all` to also run `mise self-update`, `mise upgrade`,
-`brew update`, and `brew upgrade`. Homebrew is skipped when it is not installed.
+It then prompts (default `Y`) to:
+
+1. update system packages (`paru`, `yay`, `pacman`, `apt-get`, or `dnf`,
+   whichever is installed),
+2. update detected global package managers (`mise`, `brew`, `pnpm`, `bun`,
+   `npm`, `uv`, `pipx`, `cargo-install-update`), and
+3. commit `nix/flake.lock` with `chore(nix): update flakes` (via `jj` when
+   `.jj` is present, otherwise `git`) when `nix/flake.lock` changed.
+
+Use `dotfiles-upgrade --all` to run detected system and global package upgrades
+without prompting (committing `nix/flake.lock` still prompts).
 
 ## Update Nix packages
 
