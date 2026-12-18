@@ -107,13 +107,30 @@ resolve_mise() {
 	fi
 }
 
+bun_has_globals() {
+	local dir
+	if [ -n "${BUN_INSTALL:-}" ]; then
+		[ -f "$BUN_INSTALL/install/global/package.json" ]
+		return
+	fi
+	for dir in \
+		"$HOME/.bun/install/global" \
+		"${XDG_CACHE_HOME:-$HOME/.cache}/.bun/install/global"; do
+		if [ -f "$dir/package.json" ]; then
+			return 0
+		fi
+	done
+	return 1
+}
+
 detect_global_managers() {
 	global_managers=()
 	mise_bin="$(resolve_mise)"
 	if [ -n "$mise_bin" ]; then global_managers+=("mise"); fi
 	if command -v brew >/dev/null 2>&1; then global_managers+=("brew"); fi
 	if command -v pnpm >/dev/null 2>&1; then global_managers+=("pnpm"); fi
-	if command -v bun >/dev/null 2>&1; then global_managers+=("bun"); fi
+	# Bun exits 1 when no global package.json exists; skip it on fresh setups.
+	if command -v bun >/dev/null 2>&1 && bun_has_globals; then global_managers+=("bun"); fi
 	if command -v npm >/dev/null 2>&1; then global_managers+=("npm"); fi
 	if command -v uv >/dev/null 2>&1; then global_managers+=("uv"); fi
 	if command -v pipx >/dev/null 2>&1; then global_managers+=("pipx"); fi

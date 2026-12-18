@@ -19,9 +19,10 @@ NIX_FAIL=0
 BUN_FAIL=0
 FLAKE_CHANGED=0
 
-mkdir -p "$FIXTURE/nix" "$FAKE_BIN" "$HOME_DIR/.local/bin" "$ARBITRARY_DIR"
+mkdir -p "$FIXTURE/nix" "$FAKE_BIN" "$HOME_DIR/.local/bin" "$HOME_DIR/.bun/install/global" "$ARBITRARY_DIR"
 printf '# fixture\n' >"$FIXTURE/nix/flake.nix"
 printf '{}\n' >"$FIXTURE/nix/flake.lock"
+printf '{}\n' >"$HOME_DIR/.bun/install/global/package.json"
 
 make_logger() {
 	local path=$1 name=$2
@@ -172,7 +173,8 @@ run_upgrade() {
 	shift
 	(
 		cd "$ARBITRARY_DIR"
-		HOME="$HOME_DIR" PATH="$path" DOTFILES_REPO="$FIXTURE" \
+		HOME="$HOME_DIR" XDG_CACHE_HOME="$HOME_DIR/.cache" BUN_INSTALL="${UPGRADE_TEST_BUN_INSTALL-}" \
+			PATH="$path" DOTFILES_REPO="$FIXTURE" \
 			NIX_CONFIG='test-setting = inherited' \
 			UPGRADE_TEST_NIX_FAIL="$NIX_FAIL" \
 			UPGRADE_TEST_BUN_FAIL="$BUN_FAIL" \
@@ -286,6 +288,33 @@ run_upgrade "$FAKE_BIN" --all </dev/null >/dev/null
 assert_equal "$(<"$LOG")" \
 	"$UPDATE"$'\n'"bootstrap"$'\n'"mise self-update --yes"$'\n'"mise upgrade --yes"$'\n'"pnpm update -g --latest"$'\n'"bun update -g --latest"$'\n'"npm update -g" \
 	'missing optional managers command log'
+
+# Bun is skipped cleanly when no global package.json exists (fresh setup or empty BUN_INSTALL).
+rm -f "$HOME_DIR/.bun/install/global/package.json"
+reset_case
+run_upgrade "$FAKE_BIN" --all </dev/null >/dev/null
+assert_equal "$(<"$LOG")" \
+	"$UPDATE"$'\n'"bootstrap"$'\n'"mise self-update --yes"$'\n'"mise upgrade --yes"$'\n'"pnpm update -g --latest"$'\n'"npm update -g" \
+	'Bun absent global package.json command log'
+
+# Bun is detected when globals live under XDG_CACHE_HOME/.bun/install/global.
+mkdir -p "$HOME_DIR/.cache/.bun/install/global"
+printf '{}\n' >"$HOME_DIR/.cache/.bun/install/global/package.json"
+reset_case
+run_upgrade "$FAKE_BIN" --all </dev/null >/dev/null
+assert_equal "$(<"$LOG")" \
+	"$UPDATE"$'\n'"bootstrap"$'\n'"mise self-update --yes"$'\n'"mise upgrade --yes"$'\n'"pnpm update -g --latest"$'\n'"bun update -g --latest"$'\n'"npm update -g" \
+	'Bun XDG_CACHE_HOME global package.json command log'
+
+# Empty BUN_INSTALL overrides fallback directories and skips Bun cleanly.
+reset_case
+UPGRADE_TEST_BUN_INSTALL="$TMP/empty-bun" run_upgrade "$FAKE_BIN" --all </dev/null >/dev/null
+assert_equal "$(<"$LOG")" \
+	"$UPDATE"$'\n'"bootstrap"$'\n'"mise self-update --yes"$'\n'"mise upgrade --yes"$'\n'"pnpm update -g --latest"$'\n'"npm update -g" \
+	'empty BUN_INSTALL command log'
+
+rm -rf "$HOME_DIR/.cache/.bun"
+printf '{}\n' >"$HOME_DIR/.bun/install/global/package.json"
 for tool in brew uv pipx cargo-install-update; do
 	mv "$TMP/$tool.disabled" "$FAKE_BIN/$tool"
 done
