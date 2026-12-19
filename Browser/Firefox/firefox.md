@@ -14,13 +14,13 @@ Link the `firefox_custom_config,js` in `PATH_TO_FIREFOX/` (where the firefox exe
 
 ### Windows
 
-Linking from Ubuntu doesn't work on Windows, so you have to copy the files instead.
+Linking from WSL doesn't work on Windows, so you have to copy the files instead.
 
 ```ps
-$LINUX_CONFIG_PATH="\\wsl.localhost\Ubuntu\home\bosco\repos\Linux-config"
+$LINUX_CONFIG_PATH="\\wsl.localhost\archlinux\home\bosco\dotfiles"
 
-cp "$LINUX_CONFIG_PATH\Firefox\defaults\pref\autoload_custom_config.js" "C:\Program Files\Mozilla Firefox\defaults\pref\"
-cp "$LINUX_CONFIG_PATH\Firefox\firefox_custom_config.js" "C:\Program Files\Mozilla Firefox\"
+cp "$LINUX_CONFIG_PATH\Browser\Firefox\defaults\pref\autoload_custom_config.js" "C:\Program Files\Mozilla Firefox\defaults\pref\"
+cp "$LINUX_CONFIG_PATH\Browser\Firefox\firefox_custom_config.js" "C:\Program Files\Mozilla Firefox\"
 ```
 
 ### Linux

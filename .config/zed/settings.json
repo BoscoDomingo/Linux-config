@@ -265,4 +265,12 @@
     "light": "One Light",
     "dark": "Catppuccin Macchiato",
   },
+  "context_servers": {
+    "browse": {
+      "command": "C:\\Users\\bosco\\.local\\bin\\browse.exe",
+      "args": [
+        "mcp"
+      ]
+    }
+  },
 }
