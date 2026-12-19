@@ -15,7 +15,7 @@
 			"segments": [
 				{
 					"type": "os",
-					"properties": {
+					"options": {
 						"alpine": "\uf300 ", // 
 						"arch": "\uf303 ", // 
 						"centos": "\uf304 ", // 
@@ -30,9 +30,7 @@
 						"opensuse": "\uf314 ", // 
 						"raspbian": "\uf315 ", // 
 						"ubuntu": "\uf31b ", // 
-						"windows": "\uf871 ", //   
-						"wsl": "\ue712 ", // 
-						"wsl_separator": " on "
+						"windows": "\uf871 " //   
 					},
 					"template": "\n{{ if .WSL }}  {{ end }}{{ if .Icon }}{{ .Icon }}{{ else }} {{ end }}",
 					"foreground": "yellow",
@@ -43,9 +41,6 @@
 				},
 				{
 					"type": "session",
-					"properties": {
-						"cache_duration": "none"
-					},
 					"template": " {{ if .SSHSession }}\uf817 {{ .UserName }}@{{ .HostName }}{{ end }} ",
 					"foreground": "#5e5e5e",
 					"background": "#00ffff",
@@ -54,8 +49,7 @@
 				},
 				{
 					"type": "path",
-					"properties": {
-						"cache_duration": "none",
+					"options": {
 						"folder_icon": "..",
 						"folder_separator_icon": "/",
 						"home_icon": "\uf7db ", // " "
@@ -83,8 +77,7 @@
 				},
 				{
 					"type": "git",
-					"properties": {
-						"cache_duration": "none",
+					"options": {
 						"fetch_stash_count": true,
 						"fetch_status": true,
 						"fetch_upstream_icon": true,
@@ -111,7 +104,6 @@
 				{
 					"type": "python",
 					"options": {
-						"cache_duration": "none",
 						"display_mode": "context",
 						"fetch_virtual_env": true
 					},
@@ -125,7 +117,6 @@
 				{
 					"type": "go",
 					"options": {
-						"cache_duration": "none",
 						"fetch_version": true
 					},
 					"template": " \ufcd1 {{ if .Error }}{{ .Error }}{{ else }}{{ .Full }}{{ end }} ",
@@ -138,7 +129,6 @@
 				{
 					"type": "node",
 					"options": {
-						"cache_duration": "none",
 						"fetch_version": true
 					},
 					"template": " \ue718 {{ .Full }} ",
@@ -189,9 +179,6 @@
 				},
 				{
 					"type": "docker",
-					"properties": {
-						"cache_duration": "none"
-					},
 					"template": " \uf308 {{ .Context }} ",
 					"foreground": "#00d0ff",
 					"background": "#ffffff",
@@ -201,9 +188,8 @@
 				},
 				{
 					"type": "status",
-					"properties": {
-						"always_enabled": true,
-						"cache_duration": "none"
+					"options": {
+						"always_enabled": true
 					},
 					"template": "{{ if gt .Code 0 }} ❌ {{ .Meaning }} {{ else }}{{ end }}",
 					"foreground": "white",
@@ -214,8 +200,7 @@
 				},
 				{
 					"type": "executiontime",
-					"properties": {
-						"cache_duration": "none",
+					"options": {
 						"style": "roundrock",
 						"threshold": 0
 					},
@@ -229,9 +214,6 @@
 				}
 				// {
 				// 	"type": "time",
-				// 	"properties": {
-				// 		"cache_duration": "none"
-				// 	},
 				// 	"template": " {{ .CurrentDate | date .Format }} \uf64f ",
 				// 	"foreground": "#3f3f3f",
 				// 	"background": "#00ffff",
@@ -248,9 +230,6 @@
 			"segments": [
 				{
 					"type": "root",
-					"properties": {
-						"cache_duration": "none"
-					},
 					"template": " ⚠️ ",
 					"foreground": "#FFD700",
 					"background": "red",
@@ -269,7 +248,8 @@
 			"newline": true
 		}
 	],
-	"version": 3,
+	"version": 4,
+	"streaming": 100,
 	"final_space": true,
 	"upgrade": {
 		"notice": false,

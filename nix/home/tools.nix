@@ -256,4 +256,31 @@ in
       ${pkgs.coreutils}/bin/rm -f "$tmp"
     fi
   '');
+
+  # On WSL, mirror themes/EliteSWE.omp.json into the Windows oh-my-posh themes
+  # directory as a plain copy so Windows PowerShell never depends on WSL being
+  # booted just to render its prompt, while keeping this repo the single source
+  # of truth on every dotfiles-bootstrap / dotfiles-upgrade.
+  home.activation.windowsOhMyPoshTheme = lib.hm.dag.entryAfter [ "linkGeneration" ] (optional "windows_oh_my_posh_theme" ''
+    src="${repo}/themes/EliteSWE.omp.json"
+    cmd="/mnt/c/Windows/System32/cmd.exe"
+    wslpath_bin="$(PATH="/usr/bin:/usr/sbin:$PATH" command -v wslpath 2>/dev/null || true)"
+    if [ -n "''${WSL_DISTRO_NAME:-}" ] && [ -f "$src" ] && [ -x "$cmd" ] && [ -n "$wslpath_bin" ]; then
+      win_dir="$(cd /mnt/c && "$cmd" /c "echo %POSH_THEMES_PATH%" </dev/null 2>/dev/null | ${pkgs.coreutils}/bin/tr -d '\r\n' || true)"
+      if [ -z "$win_dir" ] || [ "$win_dir" = "%POSH_THEMES_PATH%" ]; then
+        localappdata="$(cd /mnt/c && "$cmd" /c "echo %LOCALAPPDATA%" </dev/null 2>/dev/null | ${pkgs.coreutils}/bin/tr -d '\r\n' || true)"
+        if [ -n "$localappdata" ] && [ "$localappdata" != "%LOCALAPPDATA%" ]; then
+          win_dir="$localappdata\\Programs\\oh-my-posh\\themes"
+        else
+          win_dir=""
+        fi
+      fi
+      if [ -n "$win_dir" ]; then
+        wsl_dir="$("$wslpath_bin" -u "$win_dir" 2>/dev/null || true)"
+        if [ -n "$wsl_dir" ] && [ -d "$wsl_dir" ]; then
+          run ${pkgs.coreutils}/bin/cp -f "$src" "$wsl_dir/EliteSWE.omp.json" || true
+        fi
+      fi
+    fi
+  '');
 }
