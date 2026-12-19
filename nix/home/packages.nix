@@ -22,13 +22,15 @@ let
   # mlkem768x25519-sha256. ssh -Q key lists ssh-mldsa44-ed25519.
   # Signing uses that type. Ed25519 is the fallback when ssh -Q key does not.
   opensshMinimum = "10.6p2";
-  opensshNewEnough = pkgs.lib.assertMsg
-    (pkgs.lib.versionAtLeast pkgs.openssh.version opensshMinimum)
-    "pkgs.openssh ${pkgs.openssh.version} is older than ${opensshMinimum}";
-
 in
-assert opensshNewEnough;
 {
+  assertions = [
+    {
+      assertion = pkgs.lib.versionAtLeast pkgs.openssh.version opensshMinimum;
+      message = "pkgs.openssh ${pkgs.openssh.version} is older than ${opensshMinimum}";
+    }
+  ];
+
   home.packages = with pkgs; [
     cheat
     progress
