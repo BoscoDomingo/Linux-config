@@ -109,10 +109,12 @@ if [ ! -x "$mise_bin" ]; then
 fi
 
 # Populate all tools declared in the synced and machine-local mise configs.
+# Run from $HOME so a project-local .config/mise/config.toml in the caller's
+# working directory is not picked up as global tools.
 # SKIP_MISE=1 skips this expensive step in Nix-layer tests.
 if [ "${SKIP_MISE:-0}" != "1" ]; then
 	printf '\033[35m== mise install ==\033[0m\n'
-	"$mise_bin" install
+	(cd "$HOME" && "$mise_bin" install)
 fi
 
 # Create the $GOPATH/bin links that the Go extension reads. mise must install
