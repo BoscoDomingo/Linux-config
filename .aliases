@@ -106,3 +106,7 @@ alias release-major='\
 # gcloud
 alias gcloud-switch='f(){ gcloud config configurations activate "$@" && gcloud auth login; unset -f f; }; f'
 alias gcloud-project-number='gcloud projects describe $(gcloud config get-value core/project) --format=value\(projectNumber\)'
+
+# Dotfiles
+alias bs='dotfiles-bootstrap'
+alias up='dotfiles-upgrade'
