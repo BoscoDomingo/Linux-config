@@ -1,4 +1,7 @@
 {
+	// Single source of truth for Linux and Windows prompts.
+	// On WSL, nix/home/tools.nix (run by dotfiles-bootstrap / dotfiles-upgrade)
+	// copies this file to Windows' %POSH_THEMES_PATH% so PowerShell does not depend on WSL.
 	"$schema": "https://raw.githubusercontent.com/JanDeDobbeleer/oh-my-posh/main/themes/schema.json",
 	"console_title_template": "{{ .Folder }} {{.UserName}}@{{.HostName}}",
 	"transient_prompt": {
@@ -65,7 +68,6 @@
 				{
 					"type": "jujutsu",
 					"options": {
-						"fetch_status": true,
 						"ignore_working_copy": false,
 						"native_fallback": true
 					},
@@ -78,9 +80,6 @@
 				{
 					"type": "git",
 					"options": {
-						"fetch_stash_count": true,
-						"fetch_status": true,
-						"fetch_upstream_icon": true,
 						"disable_with_jj": true
 					},
 					"template": "{{ .UpstreamIcon }} {{ trunc 70 .HEAD }} {{ if .BranchStatus }}{{ .BranchStatus }}{{ end }}{{ if .Working.Changed }} \uf044 {{ .Working.String }}{{ end }}{{ if and (.Working.Changed) (.Staging.Changed) }} |{{ end }}{{ if .Staging.Changed }} \uf046 {{ .Staging.String }}{{ end }}{{ if gt .StashCount 0 }}  {{ .StashCount }}{{ end }}",
@@ -116,9 +115,6 @@
 				},
 				{
 					"type": "go",
-					"options": {
-						"fetch_version": true
-					},
 					"template": " \ufcd1 {{ if .Error }}{{ .Error }}{{ else }}{{ .Full }}{{ end }} ",
 					"foreground": "black",
 					"background": "lightCyan",
@@ -128,9 +124,6 @@
 				},
 				{
 					"type": "node",
-					"options": {
-						"fetch_version": true
-					},
 					"template": " \ue718 {{ .Full }} ",
 					"foreground": "#333333",
 					"background": "#66cc33",
