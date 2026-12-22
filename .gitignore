@@ -35,12 +35,8 @@ __pycache__
 !/micro/*.json
 **/repos/
 
-# Pi
-AI/.pi/agent/auth.json
-AI/.pi/agent/*.bak
-AI/.pi/agent/sessions/
-AI/.pi/agent/npm/
-AI/.pi/agent/git/
+# Never track local Pi state or credentials.
+AI/.pi/
 
 # Opencode
 .config/opencode/*
