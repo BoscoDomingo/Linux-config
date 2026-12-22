@@ -84,8 +84,12 @@ DISABLED="$DOTFILES/overrides/activation/disabled"
 # jj and git must not read the real user config. The global identity plays the
 # path-based work identity; the dotfiles .gitconfig holds the baseline
 # (personal) one that the step must copy into a new clone.
-export JJ_CONFIG="$TMP/jj.toml"
-printf '[user]\nname = "Work Name"\nemail = "work@example.com"\n' >"$JJ_CONFIG"
+# jj 0.48 stores per-repo settings under the user config directory. Keep
+# that directory stable when run_step changes HOME, including for assertions.
+unset JJ_CONFIG
+export XDG_CONFIG_HOME="$TMP/config"
+mkdir -p "$XDG_CONFIG_HOME/jj"
+printf '[user]\nname = "Work Name"\nemail = "work@example.com"\n' >"$XDG_CONFIG_HOME/jj/config.toml"
 export GIT_CONFIG_GLOBAL="$TMP/gitconfig"
 printf '[user]\n\tname = Work Name\n\temail = work@example.com\n' >"$GIT_CONFIG_GLOBAL"
 BASE_NAME="Baseline Person"
