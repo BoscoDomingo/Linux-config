@@ -207,7 +207,8 @@ commit_flake_lock() {
 	jj)
 		(cd "$REPO" && jj config set --repo user.name "$personal_name") || return 1
 		(cd "$REPO" && jj config set --repo user.email "$personal_email") || return 1
-		(cd "$REPO" && jj commit --reset-author -m "$COMMIT_MSG" nix/flake.lock)
+		(cd "$REPO" && jj metaedit --update-author) || return 1
+		(cd "$REPO" && jj commit -m "$COMMIT_MSG" nix/flake.lock)
 		;;
 	git)
 		(cd "$REPO" && git config --local user.name "$personal_name") || return 1

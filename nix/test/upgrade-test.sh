@@ -217,7 +217,10 @@ assert_file "$UPGRADE_TEST_BOOTSTRAP_CONFIG" "$EXPECTED_CONFIG"
 assert_file "$UPGRADE_TEST_HOST" "$HOST"
 assert_file "$UPGRADE_TEST_BOOTSTRAP_HOST" "$HOST"
 
-JJ_COMMIT="jj ($FIXTURE) config set --repo user.name Bosco Domingo"$'\n'"jj ($FIXTURE) config set --repo user.email boscodomingob@gmail.com"$'\n'"jj ($FIXTURE) commit --reset-author -m chore(nix): update flakes nix/flake.lock"
+JJ_COMMIT="jj ($FIXTURE) config set --repo user.name Bosco Domingo
+jj ($FIXTURE) config set --repo user.email boscodomingob@gmail.com
+jj ($FIXTURE) metaedit --update-author
+jj ($FIXTURE) commit -m chore(nix): update flakes nix/flake.lock"
 GIT_COMMIT="git ($FIXTURE) config --local user.name Bosco Domingo"$'\n'"git ($FIXTURE) config --local user.email boscodomingob@gmail.com"$'\n'"git ($FIXTURE) commit --only -m chore(nix): update flakes -- nix/flake.lock"
 
 # Interactive default Y (empty Enter replies) runs system packages, all detected
