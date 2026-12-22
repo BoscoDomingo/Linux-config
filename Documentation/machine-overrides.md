@@ -8,13 +8,10 @@ repo root so you can edit them next to the rest of the dotfiles:
 overrides/
   git/
     local.gitconfig      # machine default identity
-    work.gitconfig       # ~/repos/**
-    personal.gitconfig   # ~/dotfiles/**, ~/personal/** and ~/repos/personal/**
+    *.gitconfig          # path rules in .gitconfig
   jj/
     local.toml           # machine default (no --when)
-    work.toml            # --when.repositories = ["~/repos"]
-    personal.toml        # --when.repositories = ["~/dotfiles", "~/personal"]
-    zz-repos-personal.toml  # --when.repositories = ["~/repos/personal"]; sorts after work.toml
+    *.toml               # path rules with --when.repositories
   mise/
     config.toml          # device-only tools (merged by mise)
   brew/
@@ -23,20 +20,22 @@ overrides/
     enabled              # selected bare-metal Arch system patches
   activation/
     disabled             # Home Manager activation steps to skip
+    disabled-utils-skills # skill directory names to exclude
   vars.env               # KEY=value settings read by activation steps
 ```
 
 `/overrides/` is gitignored. Home Manager / bootstrap create the directories and
 the small symlinks tools expect outside the checkout. Missing files are fine:
-personal machines need zero of these.
+the default setup needs none of them. For work devices, use the
+[work device checklist](../WORK_DEVICE.md).
 
 ## Secrets vs overrides
 
-| Tier                               | Example                           | Where                            | Committed?        |
-| ---------------------------------- | --------------------------------- | -------------------------------- | ----------------- |
-| 1. True secret                     | SSH **private** key               | `~/.ssh/`                        | **Never**         |
-| 2. Per-machine identity / packages | work email, extra brew/mise tools | `overrides/`                     | No                |
-| 3. Encrypted-at-rest               | API tokens                        | `~/.profile_secret`, or sops/age | Only if encrypted |
+| Tier                               | Example                      | Where                            | Committed?        |
+| ---------------------------------- | ---------------------------- | -------------------------------- | ----------------- |
+| 1. True secret                     | SSH **private** key          | `~/.ssh/`                        | **Never**         |
+| 2. Per-machine identity / packages | email, extra brew/mise tools | `overrides/`                     | No                |
+| 3. Encrypted-at-rest               | API tokens                   | `~/.profile_secret`, or sops/age | Only if encrypted |
 
 `.ssh/allowed_signers` holds public keys only and stays committed.
 `scripts/ssh-sign` reads `SSH_SIGN_KEY_PATH` for the private key path.
@@ -53,65 +52,12 @@ personal machines need zero of these.
 | **Activation steps** | `nix/home/tools.nix`       | `overrides/activation/disabled` | Each step skips itself when its key is listed                 |
 | **Activation vars**  | `nix/home/tools.nix`       | `overrides/vars.env`            | Steps read their keys with `override_var KEY DEFAULT`         |
 
-Later git includes win, so personal path files beat `local` / `work` when both
-match. jj `conf.d` files load lexicographically after the synced config.toml,
-and the last matching file wins.
-
-### Personal repos under `~/repos/personal`
-
-`~/repos/**` gets the work identity, and `~/repos/personal/` is inside it. Both
-tools need a personal rule that comes **after** the work rule:
-
-- **git:** the committed `.gitconfig` has `includeIf "gitdir:~/repos/personal/"`
-  after the `~/repos/` include. It uses `overrides/git/personal.gitconfig`, so
-  that file must exist on work machines.
-- **jj:** a rule in `personal.toml` does not work, because `work.toml` loads
-  after it. Copy `overrides/jj/zz-repos-personal.toml.example` to
-  `overrides/jj/zz-repos-personal.toml`. The `zz-` prefix makes it load last.
+Git reads includes in file order. jj reads `conf.d` files in name order
+after the synced `config.toml`. The last matching value wins.
 
 ## Examples
 
 The baseline `signingKey` is the existing Ed25519 key. `ssh-sign` uses `~/.ssh/id_mldsa44_ed25519` when that private key is readable and `ssh -Q key` lists `ssh-mldsa44-ed25519`. Windows OpenSSH 10.4 cannot verify that type.
-
-Machine default (work laptop) — `overrides/git/local.gitconfig`:
-
-```gitconfig
-[user]
-    email = you@work.example
-    signingKey = key::ssh-ed25519 AAAA…work-key…
-```
-
-```toml
-# overrides/jj/local.toml
-[user]
-email = "you@work.example"
-```
-
-Path-scoped jj (optional):
-
-```toml
-# overrides/jj/work.toml
---when.repositories = ["~/repos"]
-
-[user]
-email = "you@work.example"
-```
-
-```toml
-# overrides/jj/personal.toml
---when.repositories = ["~/dotfiles", "~/personal"]
-
-[user]
-email = "you@personal.example"
-```
-
-```toml
-# overrides/jj/zz-repos-personal.toml (loads after work.toml)
---when.repositories = ["~/repos/personal"]
-
-[user]
-email = "you@personal.example"
-```
 
 mise device-only tools — `overrides/mise/config.toml`:
 
@@ -204,12 +150,7 @@ every `ai_llm/skills/<name>/SKILL.md` directory into `~/.agents/skills/` and
 To exclude skills on this machine, add their directory names to
 `overrides/activation/disabled-utils-skills`, one per line.
 
-The clone goes to `~/repos/utils`. On a work machine, keep it apart from work
-repos with `UTILS_DIR` in `overrides/vars.env`:
-
-```sh
-UTILS_DIR=~/repos/personal/utils
-```
+The clone goes to `~/repos/utils` unless you set `UTILS_DIR` in `overrides/vars.env`.
 
 Each switch fetches the clone and moves it to `main@origin`. It moves the clone
 only when the working-copy change is empty and has no description, and all other
@@ -222,27 +163,14 @@ uses SSH for GitHub pushes. Existing SSH remotes still use SSH for both
 operations. If a fetch fails, the step prints a note and keeps the checkout.
 
 The step also writes the baseline identity from `.gitconfig` (`user.name`,
-`user.email`) into the new clone's jj repo config and `.git/config`. So commits
-from the clone use the personal email even if the path rules above would give
-the work one (for example, `~/repos/utils` with the default `UTILS_DIR`). The
-step does not change the identity of a clone that already exists.
+`user.email`) into the new clone's jj repo config and `.git/config`. These
+settings take priority over path rules. Existing clones keep their identity.
 
 If you change the path, the next switch clones to the new path and points the
 links there. It does not delete the old clone.
 
 Tests: `bash nix/test/utils-skills-test.sh` runs the step offline against a
 fixture repo; `nix/test/verify.sh` checks the live clone and links.
-
-## First-time setup on a work machine
-
-```sh
-mkdir -p ~/dotfiles/overrides/{git,jj,mise,brew,patches,activation}
-# write the files above, then:
-bash ~/dotfiles/nix/bootstrap.sh   # refreshes symlinks + brew bundle
-mise install                       # if you added mise tools
-```
-
-Or copy the stubs under `Documentation/examples/`.
 
 ## Nix note
 

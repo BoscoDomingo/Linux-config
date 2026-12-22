@@ -27,6 +27,8 @@
 
 # Installation
 
+The standard setup is for personal devices. **On a work device, also follow [Work device setup](WORK_DEVICE.md).**
+
 Setup is managed by Nix (Home Manager). On a fresh machine, run the distro-specific bootstrap, which installs prerequisites, clones this repo, and hands off to the Nix setup:
 
 - Arch (incl. WSL): [`Arch/run_arch.sh`](Arch/run_arch.sh)
