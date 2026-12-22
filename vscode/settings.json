@@ -306,6 +306,9 @@
 	"[markdown]": {
 		"editor.defaultFormatter": "fcrespo82.markdown-table-formatter"
 	},
+	"[skill]": {
+		"editor.defaultFormatter": "fcrespo82.markdown-table-formatter"
+	},
 	"markdown-preview-enhanced.enableExtendedTableSyntax": true,
 	"markdown-preview-enhanced.breakOnSingleNewLine": false,
 	"markdown-preview-enhanced.alwaysShowBacklinksInPreview": true,
@@ -325,7 +328,12 @@
 		"editor.defaultFormatter": "vscode.html-language-features"
 	},
 	"[jsonc]": {
-		"editor.defaultFormatter": "biomejs.biome"
+		"editor.defaultFormatter": "biomejs.biome",
+		"editor.codeActionsOnSave": {
+			"source.fixAll": "never",
+			"source.organizeImports.biome": "never",
+			"source.action.useSortedKeys.biome": "never"
+		}
 	},
 	"[json]": {
 		"editor.defaultFormatter": "biomejs.biome"
@@ -863,7 +871,10 @@
 		"[Default Dark*]": {
 			"textMateRules": [
 				{
-					"scope": ["string", "string.quoted.docstring.multi.python"],
+					"scope": [
+						"string",
+						"string.quoted.docstring.multi.python"
+					],
 					"settings": {
 						"foreground": "#ffb06a"
 					}
@@ -875,7 +886,10 @@
 					}
 				},
 				{
-					"scope": ["keyword", "keyword.control"],
+					"scope": [
+						"keyword",
+						"keyword.control"
+					],
 					"settings": {
 						"foreground": "#e475db"
 					}
@@ -900,13 +914,17 @@
 					}
 				},
 				{
-					"scope": ["meta"],
+					"scope": [
+						"meta"
+					],
 					"settings": {
 						"foreground": "#e1e1e1f0"
 					}
 				},
 				{
-					"scope": ["meta.object-literal.key"],
+					"scope": [
+						"meta.object-literal.key"
+					],
 					"settings": {
 						"foreground": "#eeeeee"
 					}
@@ -957,20 +975,26 @@
 					}
 				},
 				{
-					"scope": ["constant"],
+					"scope": [
+						"constant"
+					],
 					"name": "Numbers and booleans",
 					"settings": {
 						"foreground": "#F39C12"
 					}
 				},
 				{
-					"scope": ["variable.parameter"],
+					"scope": [
+						"variable.parameter"
+					],
 					"settings": {
 						"foreground": "#ffb06a"
 					}
 				},
 				{
-					"scope": ["support.type"],
+					"scope": [
+						"support.type"
+					],
 					"settings": {
 						"foreground": "#19c2ff"
 					}
@@ -991,13 +1015,17 @@
 		"[Shades of Purple]": {
 			"textMateRules": [
 				{
-					"scope": ["entity.name.function"],
+					"scope": [
+						"entity.name.function"
+					],
 					"settings": {
 						"foreground": "#fbe600"
 					}
 				},
 				{
-					"scope": ["support.type.primitive"],
+					"scope": [
+						"support.type.primitive"
+					],
 					"settings": {
 						"foreground": "#ff00dd"
 					}
@@ -1229,6 +1257,7 @@
 	"github.copilot.chat.languageContext.fix.typescript.enabled": true,
 	"github.copilot.chat.languageContext.inline.typescript.enabled": true,
 	"github.copilot.chat.languageContext.typescript7.enabled": true,
+	"chat.autopilot.advanced.enabled": true,
 	"chat.copilot.modelRouter.enabled": true,
 	"chat.mcp.gallery.enabled": true,
 	"chat.checkpoints.showFileChanges": true,
@@ -1255,13 +1284,17 @@
 			"/mnt/c/Users/BoscoDomingoBenito/AppData/Roaming/Code/User",
 			"/mnt/c/Users/BoscoDomingoBenito/.vscode/extensions",
 			"/home/bosco/.cache/biome/biome-logs",
-			"/mnt/c/Users/BoscoDomingoBenito"
+			"/mnt/c/Users/BoscoDomingoBenito",
+			"/home/bosco/repos/utils/ai_llm/skills/deslop/references/prose-patterns.md",
+			"/home/bosco/.vscode-server/cli/servers",
+			"/usr/share"
 		],
 		"readwritePaths": ["/home/bosco/.agents"]
 	},
 	"chat.editor.wordWrap": "on",
 	"chat.editing.explainChanges.enabled": true,
 	"chat.unifiedAgentsBar.enabled": true,
+	"chat.viewSessions.orientation": "stacked",
 	"chat.viewProgressBadge.enabled": true,
 	"chat.useNestedAgentsMdFiles": true,
 	"chat.mcp.collisionBehavior": "suffix",
@@ -1446,7 +1479,7 @@
 		"mise": true
 	},
 
-	// MARK: - Cursor
+	// MARK: - Grok Build (Cursor)
 	"cursor.cpp.disabledLanguages": ["scminput"],
 	"cursor.cpp.enablePartialAccepts": true,
 	"cursor.preferNotificationsSameAsChat": true,
@@ -1472,11 +1505,13 @@
 	],
 	"cursor.windowSwitcher.sidebarHoverCollapsed": true,
 	"cursor.composer.codeBlockWordWrap": true,
+	"cursor.composer.queueManualSendBehavior2": "steer",
 	"cursor.composer.conversationDensity": "compact-ungrouped",
 	"cursor.composer.usageSummaryDisplay": "always",
 	"cursor.composer.editorConversationDensity": "compact-ungrouped",
 	"cursor.general.glassShowWarningNotifications": true,
 	"cursor.general.emailPrivacyEnabled": true,
+	"cursor.worktreeMaxCount": 15,
 	"cursorpyright.analysis.autoImportCompletions": true,
 	"cursorpyright.analysis.inlayHints.callArgumentNames": true,
 	"cursorpyright.analysis.inlayHints.functionReturnTypes": true,
@@ -1699,7 +1734,5 @@
 	"spellright.documentTypes": ["markdown", "latex", "plaintext", "jsonc"],
 	"coderabbit.accountRegion": "eu",
 	"syl.burnRateSpikeSensitivity": "relaxed",
-	"syl.allowEnvironmentCursorTokenFallback": true,
-	"cursor.worktreeMaxCount": 15,
-	"chat.viewSessions.orientation": "stacked"
+	"syl.allowEnvironmentCursorTokenFallback": true
 }
