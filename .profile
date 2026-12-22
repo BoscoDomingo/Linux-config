@@ -21,12 +21,6 @@ if [ -f ~/.profile_secret ]; then
 	source ~/.profile_secret
 fi
 
-# GPG signing (disabled; using SSH signing instead)
-# export GPG_TTY=$(tty)
-# GPG SSH support
-# export SSH_AUTH_SOCK=$(gpgconf --list-dirs agent-ssh-socket)
-# gpgconf --launch gpg-agent
-
 # Prefer OpenSSH agent for Git/JJ SSH commit signing.
 # Use a fixed socket path so the agent survives shell reloads.
 if command -v ssh-add >/dev/null 2>&1; then

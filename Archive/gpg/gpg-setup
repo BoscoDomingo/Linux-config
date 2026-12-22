@@ -3,10 +3,10 @@
 # for commit signing / SSH auth. Commit signing now uses SSH keys, so this is
 # deprecated — run it only if you still need GPG.
 #
-#   bash ~/dotfiles/scripts/gpg-setup
+#   bash ~/dotfiles/Archive/gpg/gpg-setup
 set -u
 
-REPO="${DOTFILES_REPO:-$HOME/dotfiles}"
+archive_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 
 append_if_missing() {
 	line="$1"
@@ -20,7 +20,7 @@ read -rp "Symlink the gpg-agent config? (y/N): " link_gpg_agent_config
 if [ "$link_gpg_agent_config" = "y" ]; then
 	mkdir -p "$HOME/.gnupg"
 	chmod 700 "$HOME/.gnupg"
-	ln -sf "$REPO/gpg-agent.conf" "$HOME/.gnupg/gpg-agent.conf"
+	ln -sf "$archive_dir/gpg-agent.conf" "$HOME/.gnupg/gpg-agent.conf"
 fi
 
 printf "\n=== GPG Key Setup ===\n"

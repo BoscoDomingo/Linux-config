@@ -10,12 +10,8 @@
 	3. [Homebrew](#homebrew)
 	4. [Built-in package managers](#built-in-package-managers)
 4. [AI tools](#ai-tools)
-5. [GPG, commit signing and authentication (deprecated)](#gpg-commit-signing-and-authentication-deprecated)
-	1. [Importing keys](#importing-keys)
-	2. [SSH authentication with GPG](#ssh-authentication-with-gpg)
-	3. [WSL setup](#wsl-setup)
-6. [Use TUI pinentry](#use-tui-pinentry)
-7. [WSL](#wsl)
+5. [SSH signing and authentication](#ssh-signing-and-authentication)
+6. [WSL](#wsl)
 	1. [Detecting WSL inside shell scripts](#detecting-wsl-inside-shell-scripts)
 
 ## Installation
@@ -164,54 +160,9 @@ The Jujutsu approval guard is no longer installed. On machines that used it, run
 
 ---
 
-## GPG, commit signing and authentication (deprecated)
+## SSH signing and authentication
 
-> [!NOTE]
-> I have migrated to using SSH keys exclusively for this purpose. It's just easier. This is here for future reference
-
-GPG uses a main key that can have multiple subkeys with different purposes (Signing (SC), Encryption (E), and/or Authentication (A)).
-
-Once created, a subkey cannot be modified.
-
-### Importing keys
-
-```sh
-gpg --import <path/to/secret_key.asc>
-gpg -K --keyid-format=long # Verify it was imported correctly
-gpg --edit-key <email>
-# Inside gpg
-trust
-# 5 = ultimate trust
-5
-# Save and quit
-y
-# Exit gpg
-quit
-```
-
-### SSH authentication with GPG
-
-To use your GPG key for SSH authentication, add the authentication subkey's keygrip to `~/.gnupg/sshcontrol`:
-
-```sh
-# List keys and find the [A] or [SEA] subkey's keygrip
-gpg --list-keys --with-keygrip boscodomingob@gmail.com # Or use the key id
-
-# Add the auth subkey keygrip to sshcontrol
-echo "<auth-subkey-keygrip>" >> ~/.gnupg/sshcontrol
-
-# Export SSH public key and add to GitHub/services
-export SSH_AUTH_SOCK=$(gpgconf --list-dirs agent-ssh-socket)
-ssh-add -L
-
-# Restart agent to apply changes
-gpgconf --kill gpg-agent
-gpgconf --launch gpg-agent
-```
-
-Note that this is not necessary. You can always generate SSH keys on each device and add those to GitHub
-
-It is however likely more convenient. Do whatever you prefer!
+Git and Jujutsu use [SSH signing](.ssh/README.md). Generate keys on each device and add the public keys to GitHub.
 
 ```sh
 ssh-keygen -t mldsa44-ed25519 -C "boscodomingob@gmail.com"
@@ -223,45 +174,6 @@ The first command writes `~/.ssh/id_mldsa44_ed25519`. Its public key type is `ss
 ```sh
 cat ~/.ssh/id_mldsa44_ed25519.pub
 cat ~/.ssh/id_ed25519.pub
-```
-
-### WSL setup
-
-> Note that you *don't* need GPG4Win, you can use everything from Linux itself.
-> However, GPG4Win can be useful if you ever plan on using Windows directly to develop or sign anything.
-
-> Also, note thatkeys can only be cached for as long as the agent is running.
-> Rebooting the machine will clear the cache.
-
-Follow any of these guides:
-
-* [39Signals](https://www.39digits.com/signed-git-commits-on-wsl2-using-visual-studio-code)
-* [The Miners](https://blog.codeminer42.com/securing-git-commits-on-windows-10-and-wsl2/)
-* [nathanv@blog](https://blog.nathanv.me/posts/gpg-windows/)
-* [Ryan Emerle - importing Linux keys to Windows](https://emerle.dev/2020/08/21/git-signed-commits-in-windows-and-wsl/)
-
-You may need to fix issues:
-
-* [`gpg: WARNING: unsafe permissions on homedir '/home/path/to/user/.gnupg'`](https://gist.github.com/oseme-techguy/bae2e309c084d93b75a9b25f49718f85)
-* [`gpg: signing failed: Inappropriate ioctl for device`](https://github.com/keybase/keybase-issues/issues/2798) <- Already implemented in [`.profile`](.profile)
-
-## Use TUI pinentry
-
-You can use `pinentry` which prompts with a TUI, or `pinentry-tty` which uses stdin directly, as `sudo` does.
-
-Example:
-
-```sh
-# Either one should work
-sudo apt install pinentry-tty
-brew install pinentry-tty
-```
-
-and modify your `~/.gnupg/gpg-agent.conf` to use the built-in pinentry:
-
-```sh
-pinentry-program /usr/bin/pinentry-tty
-pinentry-program /home/linuxbrew/.linuxbrew/bin/pinentry-tty
 ```
 
 ---

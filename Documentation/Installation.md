@@ -9,8 +9,7 @@ Use the standard setup on all devices. On a work device, also complete the
 - The [Nix configuration](../nix/flake.nix) assumes the username `bosco` and
   the checkout path `~/dotfiles`. If either differs, see the [Nix setup notes](../nix/README.md#try-it)
   before you run the installer.
-- Install VS Code or Grok Build (Cursor) if you use the editor settings. You only need a
-  private GPG key in `.asc` format for the [legacy GPG setup](../README.md#gpg-commit-signing-and-authentication-deprecated).
+- Install VS Code or Grok Build (Cursor) if you use the editor settings.
 
 ## New device
 
