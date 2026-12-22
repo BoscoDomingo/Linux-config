@@ -1,8 +1,6 @@
-{ pkgs, ... }:
-# Bare-metal Arch and the shared base for Arch derivatives. Everything comes
-# from common.nix; host variants layer their differences on top.
+{ ... }:
+# Use base-devel on Arch and WSL. Nix GCC links AUR build helpers against
+# the Nix loader, which can't find system libraries such as libalpm.
 {
   imports = [ ../home/common.nix ];
-
-  home.packages = [ pkgs.gcc ];
 }

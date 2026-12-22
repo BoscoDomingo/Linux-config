@@ -58,15 +58,15 @@ else
 	no "ssh -Q kex missing mlkem768x25519-sha256 ($ssh_bin)"
 fi
 
-# CachyOS package builds must use its system toolchain, not Nix wrappers.
-if [ "${HOST:-}" = "cachyos" ] || grep -q '^ID=cachyos' /etc/os-release 2>/dev/null; then
+# AUR builds need the system toolchain, not Nix wrappers.
+if [[ ${HOST:-} =~ ^(arch|arch-wsl|cachyos)$ ]] || grep -Eq '^ID=(arch|cachyos)$' /etc/os-release 2>/dev/null; then
 	for bin in gcc cc ld; do
 		p=$(type -P "$bin" 2>/dev/null || true)
 		resolved=$(readlink -f "$p" 2>/dev/null || true)
 		case "$resolved" in
-		/usr/bin/*) ok "$bin -> $resolved (CachyOS)" ;;
+		/usr/bin/*) ok "$bin -> $resolved" ;;
 		"") no "$bin missing (expected /usr/bin/$bin)" ;;
-		*) no "$bin -> $resolved (expected the CachyOS system toolchain)" ;;
+		*) no "$bin -> $resolved (expected the system toolchain)" ;;
 		esac
 	done
 fi
