@@ -33,7 +33,7 @@ personal machines need zero of these.
 ## Secrets vs overrides
 
 | Tier                               | Example                           | Where                            | Committed?        |
-|------------------------------------|-----------------------------------|----------------------------------|-------------------|
+| ---------------------------------- | --------------------------------- | -------------------------------- | ----------------- |
 | 1. True secret                     | SSH **private** key               | `~/.ssh/`                        | **Never**         |
 | 2. Per-machine identity / packages | work email, extra brew/mise tools | `overrides/`                     | No                |
 | 3. Encrypted-at-rest               | API tokens                        | `~/.profile_secret`, or sops/age | Only if encrypted |
@@ -44,7 +44,7 @@ personal machines need zero of these.
 ## How each tool loads `overrides/`
 
 | Tool                 | Synced baseline            | Override path                   | Mechanism                                                     |
-|----------------------|----------------------------|---------------------------------|---------------------------------------------------------------|
+| -------------------- | -------------------------- | ------------------------------- | ------------------------------------------------------------- |
 | **git**              | `.gitconfig`               | `overrides/git/*.gitconfig`     | `[include]` / `[includeIf]` with `~/dotfiles/overrides/git/…` |
 | **jj**               | `.config/jj/config.toml`   | `overrides/jj/*.toml`           | `~/.config/jj/conf.d` → symlink to `overrides/jj`             |
 | **mise**             | `.config/mise/config.toml` | `overrides/mise/config.toml`    | `~/.mise/config.toml` → symlink to that file                  |
@@ -153,7 +153,7 @@ agent_guards
 ```
 
 | Key                     | Step                                           |
-|-------------------------|------------------------------------------------|
+| ----------------------- | ---------------------------------------------- |
 | `oh_my_zsh`             | Clone oh-my-zsh                                |
 | `tpm`                   | Clone the tmux plugin manager                  |
 | `cheat_sheets`          | Clone the community cheatsheets                |
@@ -188,7 +188,7 @@ around a value are optional, and a leading `~` means `$HOME`. Home Manager
 parses the file; it does not source it as shell.
 
 | Key         | Default         | Used by        | Meaning                           |
-|-------------|-----------------|----------------|-----------------------------------|
+| ----------- | --------------- | -------------- | --------------------------------- |
 | `UTILS_DIR` | `~/repos/utils` | `utils_skills` | Clone path for BoscoDomingo/utils |
 
 To read a new key in a step, add `${overrideVarFn}` to the step body, then
@@ -211,10 +211,10 @@ only when the working-copy change is empty and has no description, and all other
 changes are already on `main@origin`. If you have local work there, the step
 prints a note and does not change the clone.
 
-A new clone uses HTTPS and ignores the global git config for the clone only,
-so the `url.insteadOf` rule in `.gitconfig` cannot turn it into SSH before you
-have SSH keys. Later fetches and pushes go through that rule and use SSH. A
-fetch that fails (no keys yet) only prints a note.
+A new clone uses HTTPS and ignores the global Git config for the clone only.
+Later fetches still use HTTPS. The `url.pushInsteadOf` rule in `.gitconfig`
+uses SSH for GitHub pushes. Existing SSH remotes still use SSH for both
+operations. If a fetch fails, the step prints a note and keeps the checkout.
 
 The step also writes the baseline identity from `.gitconfig` (`user.name`,
 `user.email`) into the new clone's jj repo config and `.git/config`. So commits

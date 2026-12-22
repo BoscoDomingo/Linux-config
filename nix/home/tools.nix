@@ -170,7 +170,7 @@ in
     ${overrideVarFn}
     dir="$(override_var UTILS_DIR "$HOME/repos/utils")"
 
-    # jj fetches through git, and git through ssh. Activation replaces PATH
+    # jj uses git, and existing clones can use ssh. Activation replaces PATH
     # with Nix tools only, so add both. BatchMode and GIT_TERMINAL_PROMPT stop
     # an SSH passphrase or credential prompt from blocking the switch; SSH and
     # command timeouts keep a stalled connection from hanging activation; a
@@ -187,10 +187,8 @@ in
 
     if [ ! -e "$dir" ]; then
       run ${pkgs.coreutils}/bin/mkdir -p "$(${pkgs.coreutils}/bin/dirname "$dir")"
-      # The repo is public, so clone over HTTPS: a new machine may not have SSH
-      # keys yet. GIT_CONFIG_GLOBAL=/dev/null stops the url.insteadOf rule in
-      # .gitconfig from turning the URL into SSH again. Later fetches and
-      # pushes go through that rule, so they use SSH.
+      # Ignore machine-specific URL rewrites for the initial public HTTPS clone.
+      # The shared Git config uses SSH only for pushes from this HTTPS remote.
       if run utils_vcs "$timeout" --kill-after=5 30 env GIT_CONFIG_GLOBAL=/dev/null \
           "$jj" git clone --colocate https://github.com/BoscoDomingo/utils.git "$dir"; then
         # Put the baseline (personal) identity from .gitconfig in the clone

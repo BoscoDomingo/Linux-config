@@ -130,5 +130,7 @@
 # after the ~/repos/ include so the personal identity wins there.
 [includeIf "gitdir:~/repos/personal/"]
   path = ~/dotfiles/overrides/git/personal.gitconfig
+
+# Fetch public GitHub repos without unlocking SSH. Use SSH URLs for private repos.
 [url "git@github.com:"]
-	insteadOf = https://github.com/
+	pushInsteadOf = https://github.com/

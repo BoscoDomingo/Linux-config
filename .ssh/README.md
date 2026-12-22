@@ -1,4 +1,4 @@
-# SSH notes (JJ/Git signing)
+# SSH notes (Jujutsu/Git)
 
 This folder only tracks SSH client config used by this dotfiles repo.
 
@@ -16,6 +16,16 @@ This folder only tracks SSH client config used by this dotfiles repo.
 - Starts an agent if none is reachable.
 - Adds the chosen private key only when that public key is missing from the agent.
 - Uses `/dev/tty` for interactive passphrase prompts when available.
+
+## GitHub fetches and pushes
+
+Use an HTTPS remote for a public GitHub repo. Git and `jj` can fetch without
+an SSH key. The `pushInsteadOf` rule in `.gitconfig` selects SSH for pushes
+unless the remote has an explicit push URL. Signing still uses SSH.
+
+To switch an existing public repo, run `jj git remote set-url origin https://github.com/OWNER/REPO.git`.
+Check both URLs with `git remote -v`. For private repos, use an SSH remote
+such as `git@github.com:OWNER/REPO.git` to keep SSH authentication for reads.
 
 ## Related files
 
