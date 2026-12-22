@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Black-box tests for the utils_skills activation step (nix/home/tools.nix).
+# Black-box tests for utils checkout, agents and skills (nix/home/tools.nix).
 # Builds the activation package, cuts the step out of the generated script, and
 # runs it the way activation does (set -euo pipefail) in a throwaway $HOME. A
 # local fixture repo stands in for github.com/BoscoDomingo/utils, so the test
@@ -51,11 +51,12 @@ fi
 [ -f "$ACTIVATE" ] || fail "no activate script at $ACTIVATE"
 
 # --- Cut the step out of the generated activate script ----------------------
-start=$(grep -n '"Activating %s" "utilsSkills"' "$ACTIVATE" | cut -d: -f1 || true)
-[ -n "$start" ] || fail "utilsSkills step not found in $ACTIVATE"
-sed -n "$((start + 1)),\$p" "$ACTIVATE" |
-	awk '/^_iNote "Activating/ || /# Create the "current generation" GC root/ {exit} {print}' \
-		>"$TMP/step.raw"
+for step in utilsCheckout utilsAgents utilsSkills; do
+	start=$(grep -n "\"Activating %s\" \"$step\"" "$ACTIVATE" | cut -d: -f1 || true)
+	[ -n "$start" ] || fail "$step not found in $ACTIVATE"
+	awk -v start="$start" 'NR <= start {next} /^_iNote "Activating/ || /# Create the "current generation" GC root/ {exit} {print}' \
+		"$ACTIVATE" >>"$TMP/step.raw"
+done
 
 # The step has the real dotfiles path and the GitHub URL baked in. Point both
 # at fixtures in $TMP. Use a file:// URL so the URL rewrite test can match it.
@@ -92,6 +93,8 @@ BASE_EMAIL="personal@example.com"
 printf '[user]\n  name="%s"\n  email = "%s"\n' "$BASE_NAME" "$BASE_EMAIL" >"$DOTFILES/.gitconfig"
 
 git init -q -b main "$REMOTE"
+mkdir -p "$REMOTE/ai_llm/agents"
+echo 'agent' >"$REMOTE/ai_llm/agents/collaborative.md"
 for skill in "${SKILLS[@]}"; do
 	mkdir -p "$REMOTE/ai_llm/skills/$skill"
 	printf '# %s\n' "$skill" >"$REMOTE/ai_llm/skills/$skill/SKILL.md"
@@ -121,6 +124,8 @@ run_step() { # $1 = fake HOME
 wc_parent() { jj -R "$1" log --no-graph -r '@-' -T 'commit_id'; }
 assert_links_into() { # $1 = HOME, $2 = clone dir
 	local skill link
+	[ "$1/.config/opencode/agents/collaborative.md" -ef "$2/ai_llm/agents/collaborative.md" ] ||
+		fail "collaborative agent not linked into $2"
 	for skill in "${SKILLS[@]}"; do
 		link="$1/.agents/skills/$skill"
 		[ -L "$link" ] || fail "$link is not a symlink"
@@ -153,6 +158,29 @@ run_step "$G"
 [ -L "$G/.claude/skills/one" ] || fail "removed exclusion did not restore link"
 [ ! -L "$G/.agents/skills/one-more" ] || fail "stale link not removed"
 pass "discovery, machine exclusions, restoration, stale and foreign links"
+
+agent="$G/.config/opencode/agents/collaborative.md"
+mkdir -p "$G/repos/utils/ai_llm/agents"
+echo first >"$G/repos/utils/ai_llm/agents/collaborative.md"
+printf 'utils_skills\n' >"$DISABLED"
+run_step "$G"
+[ "$(cat "$agent")" = first ] || fail 'disabling skills disabled the agent'
+mkdir -p "$G/other/ai_llm/agents"
+echo second >"$G/other/ai_llm/agents/collaborative.md"
+echo 'UTILS_DIR=~/other' >"$VARS"
+run_step "$G"
+[ "$(cat "$agent")" = second ] || fail 'agent did not follow UTILS_DIR'
+rm "$agent" "$VARS" "$DISABLED"
+ln -s "$TMP/foreign" "$agent"
+run_step "$G"
+[ "$(readlink "$agent")" = "$TMP/foreign" ] || fail 'foreign agent replaced'
+rm "$agent"
+echo utils_agents >"$DISABLED"
+run_step "$G"
+[ ! -L "$agent" ] || fail 'installed disabled agent'
+rm "$DISABLED"
+pass 'agent selection, checkout relocation and unmanaged links'
+if [ "${LINKS_ONLY:-0}" = 1 ]; then exit 0; fi
 
 # --- 1. No vars.env: clone to the default path and link ----------------------
 A="$TMP/home-a"
@@ -257,13 +285,13 @@ assert_links_into "$D" "$D/repos/utils"
 pass "failed fetch keeps the checkout and does not fail activation"
 
 # --- 10. Opt-out key skips the step -------------------------------------------
-printf '# test\nutils_skills\n' >"$DISABLED"
+printf '# test\nutils_checkout\nutils_agents\nutils_skills\n' >"$DISABLED"
 E="$TMP/home-e"
 run_step "$E"
 assert_out "Skipping utils_skills"
 [ ! -e "$E/repos" ] && [ ! -e "$E/.agents" ] || fail "opted-out step still changed \$HOME"
 rm -f "$DISABLED"
-pass "utils_skills in activation/disabled skips the step"
+pass "all utils steps disabled"
 
 # --- 11. A global url.insteadOf rule must not redirect the first clone ------
 # A machine-specific config can rewrite HTTPS to SSH, which fails on a new
@@ -298,4 +326,4 @@ assert_out "fetch failed"
 assert_links_into "$F" "$F/repos/utils"
 pass "stalled fetch times out, keeps the checkout, and does not fail activation"
 
-echo "all utils_skills tests passed"
+echo "all utils checkout, agent and skill tests passed"

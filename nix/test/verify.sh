@@ -222,27 +222,34 @@ case "$mise_ov" in
 *) no "~/.mise/config.toml resolves to '$mise_ov' (expected $REPO/overrides/mise/config.toml)" ;;
 esac
 
-# utils_skills step (nix/home/tools.nix): the clone is at UTILS_DIR and each
-# enabled skill links into it. nix/test/utils-skills-test.sh covers the update
-# rules; this only checks the live result.
-header "== utils skills (utils_skills step) =="
-if grep -qxE '[[:space:]]*utils_skills[[:space:]]*' "$REPO/overrides/activation/disabled" 2>/dev/null; then
-	echo "  (skipped) utils_skills is listed in overrides/activation/disabled"
-else
-	# Same rules as override_var in tools.nix: last match wins, optional
-	# double quotes, leading ~ means $HOME.
-	utils_dir=$(sed -nE 's/^[[:space:]]*UTILS_DIR[[:space:]]*=[[:space:]]*//p' "$REPO/overrides/vars.env" 2>/dev/null |
-		tail -n 1 | sed -E 's/[[:space:]]+$//; s/^"(.*)"$/\1/')
-	case "$utils_dir" in
-	"") utils_dir="$HOME/repos/utils" ;;
-	"~") utils_dir="$HOME" ;;
-	"~/"*) utils_dir="$HOME/${utils_dir#"~/"}" ;;
-	esac
+header "== utils checkout, agents and skills =="
+utils_disabled() {
+	grep -qxE "[[:space:]]*utils_$1[[:space:]]*" "$REPO/overrides/activation/disabled" 2>/dev/null
+}
+# Match override_var in tools.nix.
+utils_dir=$(sed -nE 's/^[[:space:]]*UTILS_DIR[[:space:]]*=[[:space:]]*//p' "$REPO/overrides/vars.env" 2>/dev/null |
+	tail -n 1 | sed -E 's/[[:space:]]+$//; s/^"(.*)"$/\1/')
+case "$utils_dir" in
+"") utils_dir="$HOME/repos/utils" ;;
+"~") utils_dir="$HOME" ;;
+"~/"*) utils_dir="$HOME/${utils_dir#"~/"}" ;;
+esac
+if ! utils_disabled checkout; then
 	if [ -d "$utils_dir/.jj" ] || [ -d "$utils_dir/.git" ]; then
 		ok "utils clone at $utils_dir"
 	else
 		no "no utils clone at $utils_dir (UTILS_DIR in overrides/vars.env, default ~/repos/utils)"
 	fi
+fi
+if ! utils_disabled agents; then
+	agent="$HOME/.config/opencode/agents/collaborative.md"
+	if [ "$agent" -ef "$utils_dir/ai_llm/agents/collaborative.md" ]; then
+		ok "collaborative agent linked from $utils_dir"
+	else
+		no "$agent does not resolve to the utils agent"
+	fi
+fi
+if ! utils_disabled skills; then
 	excluded="$REPO/overrides/activation/disabled-utils-skills"
 	count=0
 	for target in "$utils_dir/ai_llm/skills"/*; do

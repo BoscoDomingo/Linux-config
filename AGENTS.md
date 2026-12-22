@@ -37,8 +37,7 @@ AI Agent sessions must load only `.profile` and activate direnv and mise.
 Agents can automatically load skills, rules and settings from root-level directories like `.agents/`, `.claude/` and `.cursor/`.
 Keep their contents local to this repository.
 
-Keep user-wide agent dotfiles in `AI/` so agents do not load them as repo instructions.
-e.g. For Grok Build (Cursor), use `AI/.cursor/rules/` for user-wide rules.
+Keep user-wide settings in `AI/` or the application's `.config/` directory. Develop tools in their source repositories, including `BoscoDomingo/utils`. This repo selects, installs and updates them. See the [ownership decision](Documentation/decisions/2026-12-22_consume-ai-tools.md).
 
 ## Commits
 

@@ -18,7 +18,7 @@ let
   ];
   # Device-local opt-out: list step keys (the snake_case names given to
   # `optional` below, one per line) in this gitignored file to skip those steps
-  # on this machine only, for example `agent_guards`. Checked at activation
+  # on this machine only, for example `utils_skills`. Checked at activation
   # time, so no flake rebuild is needed. See Documentation/machine-overrides.md.
   disabledSteps = "${repo}/overrides/activation/disabled";
   # Device-local variables for activation steps, one KEY=value per line, so a
@@ -148,15 +148,7 @@ in
     fi
   '');
 
-  # Install AI-agent jj shell guards and the chat approval helper.
-  # Opt-out key agent_guards also turns off OpenCode's jj rules (see .profile).
-  home.activation.agentGuards = lib.hm.dag.entryAfter [ "linkGeneration" ] (optional "agent_guards" ''
-    if [ -f "${repo}/AI/agent-guards/install.py" ]; then
-      run ${pkgs.python3}/bin/python3 "${repo}/AI/agent-guards/install.py" || true
-    fi
-  '');
-
-  # Personal agent skills from github.com/BoscoDomingo/utils. Cloned (not a Nix
+  # Personal AI tools from github.com/BoscoDomingo/utils. Cloned (not a Nix
   # store path) so the skills stay editable, and symlinked so agents see edits
   # at once. Each switch fetches and moves the clone to main@origin, but only
   # when no local work would be left behind: the working-copy change must be
@@ -164,7 +156,7 @@ in
   # main@origin. Otherwise the step prints a note and keeps the checkout.
   # The clone path is UTILS_DIR in overrides/vars.env: work devices set
   # ~/repos/personal/utils to keep personal repos apart from work ones.
-  home.activation.utilsSkills = lib.hm.dag.entryAfter [ "linkGeneration" ] (optional "utils_skills" ''
+  home.activation.utilsCheckout = lib.hm.dag.entryAfter [ "linkGeneration" ] (optional "utils_checkout" ''
     ${overrideVarFn}
     dir="$(override_var UTILS_DIR "$HOME/repos/utils")"
 
@@ -219,6 +211,31 @@ in
       run utils_vcs "$timeout" --kill-after=5 30 ${git} -C "$dir" pull --ff-only || true
     fi
 
+  '');
+
+  home.activation.utilsAgents = lib.hm.dag.entryAfter [ "utilsCheckout" ] (optional "utils_agents" ''
+    ${overrideVarFn}
+    agent="$(override_var UTILS_DIR "$HOME/repos/utils")/ai_llm/agents/collaborative.md"
+    dest="$HOME/.config/opencode/agents"
+    link="$dest/collaborative.md"
+    previous="$HOME/.local/state/dotfiles/utils-collaborative"
+    if [ ! -f "$agent" ]; then
+      echo "utils: missing $agent, leaving OpenCode agents unchanged"
+    elif { [ -e "$link" ] || [ -L "$link" ]; } &&
+         [ "$(${pkgs.coreutils}/bin/readlink "$link" || true)" != "$previous" ]; then
+      echo "utils: leaving unmanaged $link unchanged"
+    else
+      run ${pkgs.coreutils}/bin/mkdir -p "$dest" "''${previous%/*}"
+      run ${pkgs.coreutils}/bin/ln -sfn "$agent" "$previous"
+      if [ ! -L "$link" ]; then
+        run ${pkgs.coreutils}/bin/ln -s "$previous" "$link"
+      fi
+    fi
+  '');
+
+  home.activation.utilsSkills = lib.hm.dag.entryAfter [ "utilsCheckout" ] (optional "utils_skills" ''
+    ${overrideVarFn}
+    dir="$(override_var UTILS_DIR "$HOME/repos/utils")"
     # Discover after the update. Remember the last root so a UTILS_DIR change
     # can repoint our links without replacing another provider's symlinks.
     skills_root="$dir/ai_llm/skills"

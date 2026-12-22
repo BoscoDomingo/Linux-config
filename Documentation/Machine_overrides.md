@@ -94,8 +94,8 @@ key. The step runs only when its key is not listed in
 comments, are ignored:
 
 ```text
-# Keep the AI-agent jj approval guards off on this machine.
-agent_guards
+# Skip skill links but keep the checkout and OpenCode agent.
+utils_skills
 ```
 
 | Key                     | Step                                           |
@@ -105,22 +105,17 @@ agent_guards
 | `cheat_sheets`          | Clone the community cheatsheets                |
 | `micro_themes`          | Download the micro colour schemes              |
 | `opencode`              | Install OpenCode                               |
-| `agent_guards`          | Install the AI-agent jj approval guards        |
 | `copilot_sandbox_herdr` | Merge the herdr paths into the Copilot sandbox |
-| `utils_skills`          | Clone, update and link the `utils` skills      |
+| `utils_checkout`        | Clone or update the `utils` checkout           |
+| `utils_agents`          | Link the OpenCode `collaborative` agent        |
+| `utils_skills`          | Discover and link skills from `utils`          |
 
 The check runs during activation, so the next `home-manager switch` uses the
 change. To enable a step again, remove its line and switch again. Skipping a
-step does not undo what it installed earlier. For example, after you add
-`agent_guards`, remove its hooks and policy blocks from the agent configs by
-hand.
-
-`agent_guards` also turns off the OpenCode jj rules. These rules are in the
-repo-managed `opencode.jsonc`, so `.profile` sets `OPENCODE_CONFIG` to
-`AI/agent-guards/opencode-disabled.json`. OpenCode merges that file, which
-allows `jj *`. Start a new login shell for the change to apply. When you
-remove the key, `.profile` also clears an inherited `OPENCODE_CONFIG` that
-points to this file.
+step does not undo what it installed earlier. To skip the entire toolkit,
+list all three `utils_` keys. To use a manually maintained checkout, skip
+only `utils_checkout`. If you skip `utils_agents` on a fresh machine,
+select an available agent instead of the configured `collaborative` default.
 
 When you add a step to `tools.nix`, wrap its body with
 `optional "<snake_case_key>"`, then add the key to this table.
@@ -135,15 +130,17 @@ parses the file; it does not source it as shell.
 
 | Key         | Default         | Used by        | Meaning                           |
 | ----------- | --------------- | -------------- | --------------------------------- |
-| `UTILS_DIR` | `~/repos/utils` | `utils_skills` | Clone path for BoscoDomingo/utils |
+| `UTILS_DIR` | `~/repos/utils` | All three `utils_` steps | Clone path for BoscoDomingo/utils |
 
 To read a new key in a step, add `${overrideVarFn}` to the step body, then
 use `"$(override_var KEY DEFAULT)"`. Add the key to this table.
 
-## Personal skills from `utils`
+## Personal AI tools from `utils`
 
-The `utils_skills` step clones
-[BoscoDomingo/utils](https://github.com/BoscoDomingo/utils). Each switch links
+`utils_checkout` acquires [BoscoDomingo/utils](https://github.com/BoscoDomingo/utils).
+`utils_agents` links `ai_llm/agents/collaborative.md` into `~/.config/opencode/agents/`
+through a managed link in `~/.local/state/dotfiles/`. It leaves unrelated agents alone.
+`utils_skills` links
 every `ai_llm/skills/<name>/SKILL.md` directory into `~/.agents/skills/` and
 `~/.claude/skills/`. New skills need no change to the dotfiles.
 
@@ -169,8 +166,8 @@ settings take priority over path rules. Existing clones keep their identity.
 If you change the path, the next switch clones to the new path and points the
 links there. It does not delete the old clone.
 
-Tests: `bash nix/test/utils-skills-test.sh` runs the step offline against a
-fixture repo; `nix/test/verify.sh` checks the live clone and links.
+Tests: [the activation tests](../nix/test/README.md) cover all three steps.
+`nix/test/verify.sh` checks the live checkout, agent and skill links.
 
 ## Nix note
 

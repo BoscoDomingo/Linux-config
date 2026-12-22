@@ -9,7 +9,7 @@
 	2. [Installing directly from repos](#installing-directly-from-repos)
 	3. [Homebrew](#homebrew)
 	4. [Built-in package managers](#built-in-package-managers)
-4. [AI agent safety](#ai-agent-safety)
+4. [AI tools](#ai-tools)
 5. [GPG, commit signing and authentication (deprecated)](#gpg-commit-signing-and-authentication-deprecated)
 	1. [Importing keys](#importing-keys)
 	2. [SSH authentication with GPG](#ssh-authentication-with-gpg)
@@ -156,11 +156,11 @@ When the tools must be available at all points during the startup process (even 
 
 ---
 
-## AI agent safety
+## AI tools
 
-A mechanism to get AI agents to ask before mutating Jujutsu state. The guard is implemented through provider hooks/permissions.
+Home Manager links skills and the OpenCode `collaborative` agent from [utils](https://github.com/BoscoDomingo/utils/tree/main/ai_llm). See [machine overrides](Documentation/Machine_overrides.md) for checkout paths and exclusions.
 
-See [`Documentation/AI_agent_jj_approval.md`](Documentation/AI_agent_jj_approval.md) for more information.
+The Jujutsu approval guard is no longer installed. On machines that used it, run `python3 ~/dotfiles/scripts/remove-jj-agent-guard.py` once to remove the old Linux hooks, policy blocks and links. Separately configured Windows clients need separate cleanup.
 
 ---
 
