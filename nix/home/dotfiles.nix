@@ -38,7 +38,7 @@ in
     # Keep Pi's whole agent directory unmanaged because it mixes declarative
     # config with credentials, sessions, downloaded packages, and local state.
 
-    # Bare-metal Cursor / VS Code editor config (the repo keeps it in vscode/).
+    # Bare-metal Grok Build (Cursor) / VS Code editor config (the repo keeps it in vscode/).
     # WSL-only IDE-server links live in hosts/arch-wsl.nix.
     ".cursor/extensions/extensions.json".source = link "${repo}/vscode/extensions-cursor.json";
 

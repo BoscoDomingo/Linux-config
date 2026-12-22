@@ -13,7 +13,7 @@ in
 {
   imports = [ ./arch.nix ];
 
-  # WSL Cursor/VS Code servers read server-env-setup to expose the Nix/mise PATH
+  # WSL servers for Grok Build (Cursor) and VS Code read server-env-setup to expose the Nix/mise PATH
   # to their extension hosts (the server is spawned by wsl.exe outside the login
   # shell). See ../../Documentation/WSL_IDE_server_PATH.md. Bare-metal editor
   # config stays in common (home/dotfiles.nix).

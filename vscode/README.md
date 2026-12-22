@@ -1,12 +1,12 @@
-# VS Code / Cursor settings
+# VS Code / Grok Build (Cursor) settings
 
-**For VS Code the built-in settings sync should work well enough**.
+**For VS Code the built-in settings sync should work**.
 
-For Cursor, the settings sync is not available and thus more manual management is needed.
+Grok Build (Cursor) requires manual settings management because settings sync is unavailable.
 
 ## Automated setup
 
-Probably the best way to go about it is to ensure VS Code is correctly set up and synced in the source machine, install it and download the settings on the target machine, and then import the VS Code setup to Cursor.
+Sync VS Code on the source machine. Install VS Code on the target machine, download the settings and import them into Grok Build (Cursor).
 
 ## Semi-automated setup
 
@@ -15,7 +15,7 @@ Use the built-in Profile Manager to export files. However, it may not work perfe
 ## Windows
 
 ```powershell
-# Cursor
+# Grok Build (Cursor)
 $LinuxConfigPath = "\\wsl.localhost\archlinux\home\bosco\dotfiles"
 mv "~\AppData\Roaming\Cursor\User\settings.json" "~\AppData\Roaming\Cursor\User\settings.backup.json"
 mv "~\AppData\Roaming\Cursor\User\keybindings.json" "~\AppData\Roaming\Cursor\User\keybindings.backup.json"
@@ -37,7 +37,7 @@ To let Biome parse these commented `.json` files outside this repo, also set up 
 ## Linux
 
 ```sh
-# Cursor
+# Grok Build (Cursor)
 $LinuxConfigPath = "~/dotfiles"
 mv ~/.config/Cursor/User/settings.json ~/.config/Cursor/User/settings.backup.json
 mv ~/.config/Cursor/User/keybindings.json ~/.config/Cursor/User/keybindings.backup.json

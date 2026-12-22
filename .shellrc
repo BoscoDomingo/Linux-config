@@ -2,7 +2,7 @@
 # Sourced by .zshrc and .bashrc for interactive sessions.
 # Shell-specific config belongs in the respective rc files.
 
-# Detect AI coding agent sessions (Cursor, Claude Code, OpenCode)
+# Detect AI coding agent sessions: Grok Build (Cursor), Claude Code and OpenCode.
 if [ -z "$_IS_AI_AGENT" ]; then
 	[ -n "$CURSOR_AGENT" ] && _IS_AI_AGENT=1
 	[ -n "$CLAUDECODE" ] && [ -z "$VSCODE_IPC_HOOK_CLI" ] && _IS_AI_AGENT=1
@@ -102,7 +102,7 @@ if [ -z "$_IS_AI_AGENT" ] && [ "${_IS_INTERACTIVE_TTY:-0}" = "1" ]; then
 		return "$_opencode_status"
 	}
 
-	# VS Code (and Cursor) terminals never auto-start herdr, for humans or agents.
+	# VS Code and Grok Build (Cursor) terminals never auto-start herdr, for humans or agents.
 	if [ -z "$HERDR_ENV" ] && [ "$TERM_PROGRAM" != "vscode" ]; then
 		herdr
 	fi

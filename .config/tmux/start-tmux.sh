@@ -8,7 +8,7 @@ fi
 # RED='\033[0;31m'
 # echo -e "${RED}Starting tmux${NC}"
 
-# Start tmux if not already inside a tmux session and not in VS Code nor Cursor
+# Start tmux only outside tmux, VS Code and Grok Build (Cursor).
 if command -v tmux >/dev/null 2>&1; then
 	# Only needed if not using tmux plugins for this
 	# if [ -z "$(ps -a | grep .tmux-resource)" ]; then

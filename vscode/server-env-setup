@@ -1,5 +1,5 @@
 #!/usr/bin/env sh
-# Environment for Cursor WSL server before extension hosts start.
+# Environment for the Grok Build (Cursor) WSL server before extension hosts start.
 # Keep this PATH-only so IDE services get tools without interactive shell setup.
 
 export XDG_CONFIG_HOME="${XDG_CONFIG_HOME:-$HOME/.config}"

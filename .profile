@@ -155,7 +155,7 @@ fi
 export BAT_CONFIG_PATH="$XDG_CONFIG_HOME/bat/bat.conf"
 
 # Source .bashrc for interactive bash login shells
-# (VS Code/Cursor start non-login shells and handle this in .bashrc instead)
+# VS Code and Grok Build (Cursor) start non-login shells and handle this in .bashrc instead.
 if [ -n "$BASH_VERSION" ] && [ -e "$HOME/.bashrc" ] && [ -z "${VSCODE_IPC_HOOK_CLI}" ] && [ "$TERM_PROGRAM" != "Cursor" ] && [ "$TERM_PROGRAM" != "vscode" ]; then
 	. "$HOME/.bashrc"
 fi

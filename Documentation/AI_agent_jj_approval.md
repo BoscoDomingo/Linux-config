@@ -10,11 +10,11 @@ Everything that can commit, move the working copy, rewrite history, change bookm
 
 ## Chat Bypass
 
-In Cursor, Claude Code, or Codex, grant the bypass in any user prompt. For example, say "Prepare the commit and you can bypass jj hooks." The grant covers all Jujutsu writes in that chat, including pushes. A normal approval prompt still covers one operation.
+In Grok Build (Cursor), Claude Code, or Codex, grant the bypass in any user prompt. For example, say "Prepare the commit and you can bypass jj hooks." The grant covers all Jujutsu writes in that chat, including pushes. A normal approval prompt still covers one operation.
 
 The agent requests the grant with the standalone helper `~/.local/bin/ai-agent-guard-jj-approval.py --provider <provider> --session-action grant`. The tool hook supplies the chat ID. Only the user can approve the grant:
 
-- Claude Code and Cursor show one approval prompt for the grant.
+- Claude Code and Grok Build (Cursor) show one approval prompt for the grant.
 - Codex hooks cannot ask, so the hook blocks the call. The block message contains the full grant command with the chat ID. The agent gives this command to the user, who runs it in their own Linux or WSL terminal.
 
 The hook also asks (or blocks, in Codex) for any other shell command that names the helper and contains `grant`, for example with its own `--session-id`, through `bash -c`, `eval`, or `wsl.exe`, or with the helper fed to `python3` on stdin. This check fails closed, so a read-only command such as `grep grant` on the helper file also asks. Revoking needs no approval, because it only restores checks. Ask the agent to revoke approval to restore per-operation checks.
@@ -29,7 +29,7 @@ The helper creates an empty file under `$XDG_STATE_HOME/ai-agent-jj-approval` (d
 flowchart TD
     agent["AI agent shell tool"] --> provider{"Provider"}
 
-    provider -->|Cursor beforeShellExecution| cursor["~/.cursor/hooks.json"]
+    provider -->|"Grok Build (Cursor) beforeShellExecution"| cursor["~/.cursor/hooks.json"]
     provider -->|Claude Code PreToolUse| claude["~/.claude/settings.json"]
     provider -->|Codex PreToolUse| codex["~/.codex/hooks.json\n~/.codex/config.toml"]
     provider -->|OpenCode permissions| opencode["~/.config/opencode/opencode.jsonc"]
@@ -61,13 +61,13 @@ flowchart TD
 | `AI/agent-guards/jj-approval.py`      | Shared classifier and provider response adapter                   |
 | `AI/agent-guards/install.py`          | Idempotently installs/merges active user-level agent config       |
 | `nix/home/tools.nix`                  | Home Manager activation step that runs `install.py` on every switch |
-| `AI/.cursor/rules/jj-ai-approval.mdc` | Cursor instruction rule source                                    |
-| `AI/.cursor/hooks.json`               | Versioned Cursor hook template                                    |
+| `AI/.cursor/rules/jj-ai-approval.mdc` | Grok Build (Cursor) instruction rule source                         |
+| `AI/.cursor/hooks.json`               | Versioned Grok Build (Cursor) hook template                         |
 | `AI/tests/test_jj_approval_guard.py`  | Guard behavior tests                                              |
 
 ## Provider Behavior
 
-Cursor and Claude Code can ask the user from pre-execution hooks, so mutating `jj` commands become approval prompts.
+Grok Build (Cursor) and Claude Code can ask the user from pre-execution hooks, so mutating `jj` commands become approval prompts.
 
 Codex `PreToolUse` denies mutating `jj` commands by default and points to the chat bypass. Once granted, the guard lets the command proceed to Codex's normal sandbox and approval checks.
 
