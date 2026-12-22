@@ -1,0 +1,11 @@
+[Unit]
+Description=Track portable T3 Code UI preferences in dotfiles
+
+[Service]
+ExecStart=/usr/bin/python3 -u %h/dotfiles/AI/t3/sync.py watch --windows-home /mnt/c/Users/%u
+Restart=on-failure
+RestartSec=5
+UMask=0077
+
+[Install]
+WantedBy=default.target

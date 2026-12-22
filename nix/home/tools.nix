@@ -93,6 +93,17 @@ in
     fi
   '';
 
+  # T3 mixes preferences with local state. Only seed files that don't exist yet.
+  home.activation.t3Settings = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
+    run ${pkgs.python3}/bin/python3 "${repo}/AI/t3/sync.py" seed
+    ${lib.optionalString pkgs.stdenv.hostPlatform.isLinux ''
+      # Enable the watcher outside the Nix store so the live checkout is used.
+      if [ -S "''${XDG_RUNTIME_DIR:-}/bus" ]; then
+        run /usr/bin/systemctl --user enable --now "${repo}/AI/t3/t3-dotfiles.service"
+      fi
+    ''}
+  '';
+
   # oh-my-zsh framework at ~/.oh-my-zsh. Cloned (not a Nix store path) so it
   # stays writable for its own cache/updates; .zshrc points $ZSH here.
   home.activation.ohMyZsh = lib.hm.dag.entryAfter [ "linkGeneration" ] (optional "oh_my_zsh" ''

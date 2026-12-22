@@ -162,6 +162,14 @@ Home Manager links skills and the OpenCode `collaborative` agent from [utils](ht
 
 The Jujutsu approval guard is no longer installed. On machines that used it, run `python3 ~/dotfiles/scripts/remove-jj-agent-guard.py` once to remove the old Linux hooks, policy blocks and links. Separately configured Windows clients need separate cleanup.
 
+### T3 Code
+
+Home Manager links [keybindings](AI/t3/keybindings.json) directly, seeds missing settings in `~/.t3/userdata` and enables [t3-dotfiles](AI/t3/t3-dotfiles.service) on Linux. Native Linux gets desktop preferences; WSL watches the Windows desktop instead (`/mnt/c/Users/$USER/Windows-config`).
+
+UI edits to tracked preferences appear in Git automatically. The service checks once a second, comparing each backend with its own last snapshot in `~/.local/state/t3-dotfiles`. Both write model edits to [models.json](AI/t3/models.json). Review diffs before committing; new provider fields and local state aren't imported automatically.
+
+Check `systemctl --user status t3-dotfiles`. The watcher never writes into a running backend. To restore preferences from Git or pick up another backend's model changes, quit T3 and run `python3 ~/dotfiles/AI/t3/sync.py apply` (add `--windows-home /mnt/c/Users/bosco` for Windows).
+
 ---
 
 ## SSH signing and authentication

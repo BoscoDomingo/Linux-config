@@ -22,6 +22,7 @@ in
     ".nirc".source = link "${repo}/.nirc";
     ".npmrc".source = link "${repo}/.npmrc";
     ".bunfig.toml".source = link "${repo}/.bunfig.toml";
+    ".t3/userdata/keybindings.json".source = link "${repo}/AI/t3/keybindings.json";
     # Work/personal separation is handled inside .gitconfig itself.
     ".gitconfig".source = link "${repo}/.gitconfig";
     ".gitignore_global".source = link "${repo}/.gitignore_global";

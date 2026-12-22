@@ -1,0 +1,9 @@
+{
+  "idleCompaction": "onReturn",
+  "backgroundCompactionEnabled": true,
+  "storageCleanup": {
+    "worktreeOnMerge": true,
+    "browserArtifactsAfterDays": 14,
+    "logsAfterDays": 14
+  }
+}
