@@ -112,7 +112,13 @@ if [ "$diffnav_path" = "$HOME/.local/share/mise/shims/diffnav" ]; then
 fi
 case "$diffnav_path" in
 "$HOME/.local/share/mise/installs/"*diffnav*/diffnav) ok "diffnav -> $diffnav_path (mise)" ;;
-"") no "diffnav missing (expected mise-owned)" ;;
+"")
+	if [ "${SKIP_MISE:-0}" = 1 ]; then
+		echo "  (skipped) diffnav not installed (SKIP_MISE=1)"
+	else
+		no "diffnav missing (expected mise-owned)"
+	fi
+	;;
 *) no "diffnav -> $diffnav_path (expected mise-owned)" ;;
 esac
 

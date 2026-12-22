@@ -97,9 +97,9 @@ activation=$(nix build --no-link --print-out-paths \
 	"$REPO/nix#homeConfigurations.$HOST.activationPackage")
 HOME_MANAGER_BACKUP_EXT=hm-bak "$activation/activate"
 
-# brew shellenv prepends legacy Brew tools earlier in this process. Restore the
-# Home Manager profile as the stable-tool owner before mise and verification.
-export PATH="$HOME/.nix-profile/bin:$PATH"
+# A fresh shell hasn't loaded the new .profile. Keep Nix first, then expose
+# the upstream installers' binaries and the shims created by mise install.
+export PATH="$HOME/.nix-profile/bin:$HOME/.opencode/bin:$HOME/.local/bin:$HOME/.local/share/mise/shims:$PATH"
 
 # Install mise from its official source when absent.
 mise_bin="$HOME/.local/bin/mise"

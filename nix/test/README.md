@@ -11,7 +11,8 @@ packages), including **per-machine local overrides**. It passed.
   thing in a throwaway Docker container (host untouched). Ubuntu by default;
   `DISTRO=arch bash nix/test/container-test.sh` for Arch. It installs Nix,
   clones the selected branch, seeds a work identity, runs `bootstrap.sh`, then
-  `verify.sh`.
+  `verify.sh`. The container sets `SKIP_MISE=1`: it checks mise and OpenCode
+  but allows `diffnav` to be absent because it skips `mise install`.
 - [`upgrade-test.sh`](upgrade-test.sh) — black-box test for
   `scripts/dotfiles-upgrade`: `bash ~/dotfiles/nix/test/upgrade-test.sh`.
 - [`utils-skills-test.sh`](utils-skills-test.sh) — run
