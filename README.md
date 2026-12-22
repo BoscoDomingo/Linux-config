@@ -5,14 +5,14 @@
 1. [Installation](#installation)
 2. [Shell configuration](#shell-configuration)
 3. [Tool managers](#tool-managers)
-	1. [mise](#mise)
-	2. [Installing directly from repos](#installing-directly-from-repos)
-	3. [Homebrew](#homebrew)
-	4. [Built-in package managers](#built-in-package-managers)
+   1. [mise](#mise)
+   2. [Installing directly from repos](#installing-directly-from-repos)
+   3. [Homebrew](#homebrew)
+   4. [Built-in package managers](#built-in-package-managers)
 4. [AI tools](#ai-tools)
 5. [SSH signing and authentication](#ssh-signing-and-authentication)
 6. [WSL](#wsl)
-	1. [Detecting WSL inside shell scripts](#detecting-wsl-inside-shell-scripts)
+   1. [Detecting WSL inside shell scripts](#detecting-wsl-inside-shell-scripts)
 
 ## Installation
 
@@ -47,7 +47,7 @@ flowchart TD
 ```
 
 | File       | Purpose                                                          |
-|------------|------------------------------------------------------------------|
+| ---------- | ---------------------------------------------------------------- |
 | `.profile` | Non-interactive env: XDG dirs, PATH, SSH, WSL, secrets           |
 | `.shellrc` | Common interactive config: aliases, fastfetch, utility functions |
 | `.zshrc`   | Zsh-specific: oh-my-zsh, completions, prompt...                  |
@@ -89,12 +89,12 @@ npx pnpm i -g pnpm # To save pnpm to $PNPM_HOME so cache won't be lost on update
 
 Optional extras:
 
-* [ni](https://github.com/antfu/ni)
-`pnpm i -g @antfu/ni`
-* [taze](https://github.com/antfu-collective/taze)
-`npm i -g taze` - pnpm doesn't *need* it but it's still useful
-* [ncu](https://www.npmjs.com/package/npm-check-updates)
-`npm i -g npm-check-updates` - pnpm doesn't need it. Taze is better, but always nice to have an alternative.
+- [ni](https://github.com/antfu/ni)
+  `pnpm i -g @antfu/ni`
+- [taze](https://github.com/antfu-collective/taze)
+  `npm i -g taze` - pnpm doesn't _need_ it but it's still useful
+- [ncu](https://www.npmjs.com/package/npm-check-updates)
+  `npm i -g npm-check-updates` - pnpm doesn't need it. Taze is better, but always nice to have an alternative.
 
 </details>
 
