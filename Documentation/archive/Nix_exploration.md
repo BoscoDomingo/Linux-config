@@ -1,11 +1,11 @@
 # Nix setup: rationale and ownership
 
-> Status: **implemented**. Setup lives under [`nix/`](../nix/). This document
+> Status: **implemented**. Setup lives under [`nix/`](../../nix). This document
 > records why Nix was chosen, how it compares to the alternatives, and which
 > system owns each class of tool.
 
-Daily commands: [`Nix_cheatsheet.md`](Nix_cheatsheet.md).
-Per-machine identity and secrets: [`machine-overrides.md`](machine-overrides.md).
+Daily commands: [`Nix_cheatsheet.md`](../Nix_cheatsheet.md).
+Per-machine identity and secrets: [`machine-overrides.md`](../Machine_overrides.md).
 
 ## 1. The problem
 
@@ -142,7 +142,7 @@ switch.
 
 The bootstrap uses the Determinate Nix Installer. Its rationale, tradeoffs, and
 conditions for changing to the official installer are recorded in
-the [installer decision](../docs/decisions/2026-09-15_use-determinate-nix.md).
+the [installer decision](../decisions/2026-09-15_use-determinate-nix.md).
 
 Each responsibility has one owner. Nothing is installed by more than one system.
 
@@ -154,15 +154,15 @@ Each responsibility has one owner. Nothing is installed by more than one system.
 | **Upstream installer** | Tools that shouldn't be self-managed                   | mise, opencode |
 
 Per-machine extras (not synced) use the gitignored `overrides/` tree — see
-[machine-overrides.md](./machine-overrides.md):
+[machine-overrides.md](../Machine_overrides.md):
 
-| Layer        | Synced baseline            | Untracked overlay               |
-|--------------|----------------------------|---------------------------------|
-| **git**      | `.gitconfig`               | `overrides/git/*.gitconfig`     |
-| **jj**       | `.config/jj/config.toml`   | `overrides/jj/*.toml`           |
-| **Homebrew** | `Brewfile`                 | `overrides/brew/Brewfile.local` |
-| **mise**     | `.config/mise/config.toml` | `overrides/mise/config.toml`    |
-| **Activation** | `home/tools.nix`         | `overrides/activation/disabled` (skip steps), `overrides/vars.env` (`KEY=value` settings) |
+| Layer          | Synced baseline            | Untracked overlay                                                                         |
+|----------------|----------------------------|-------------------------------------------------------------------------------------------|
+| **git**        | `.gitconfig`               | `overrides/git/*.gitconfig`                                                               |
+| **jj**         | `.config/jj/config.toml`   | `overrides/jj/*.toml`                                                                     |
+| **Homebrew**   | `Brewfile`                 | `overrides/brew/Brewfile.local`                                                           |
+| **mise**       | `.config/mise/config.toml` | `overrides/mise/config.toml`                                                              |
+| **Activation** | `home/tools.nix`           | `overrides/activation/disabled` (skip steps), `overrides/vars.env` (`KEY=value` settings) |
 
 `scripts/brew-bundle` (from `bootstrap.sh`) concatenates the Brewfile and
 optional local overlay, then runs `brew bundle`. Mise merges
@@ -193,7 +193,6 @@ upstream fix, move opencode back to `packages.nix`.
 `mise` is installed from `https://mise.run` rather than nixpkgs, so that
 `mise self-update` works.
 
-
 ### 5.2 Dotfiles stay live-editable
 
 `home/dotfiles.nix` uses `mkOutOfStoreSymlink` so Home Manager links into the
@@ -223,16 +222,16 @@ scattered shell `if` branches. Shared config is `home/common.nix`.
   installers.
 - **WSL specifics.** DBus/gnome-keyring and IDE-server environment integration
   belong in the WSL host module and managed `server-env-setup` links. See
-  [`WSL_IDE_server_PATH.md`](WSL_IDE_server_PATH.md).
+  [`WSL_IDE_server_PATH.md`](../WSL_IDE_server_PATH.md).
 
 ## 7. Where to look
 
-| Need                                     | Location                                       |
-|------------------------------------------|------------------------------------------------|
-| Flake, hosts, Home Manager modules       | [`nix/`](../nix/)                              |
-| Apply / update / rollback / GC           | [`Nix_cheatsheet.md`](Nix_cheatsheet.md)       |
-| Work vs personal identity, secrets tiers | [`machine-overrides.md`](machine-overrides.md) |
-| Verification record                      | [`nix/test/README.md`](../nix/test/README.md)  |
+| Need                                     | Location                                          |
+|------------------------------------------|---------------------------------------------------|
+| Flake, hosts, Home Manager modules       | [`nix/`](../../nix)                               |
+| Apply / update / rollback / GC           | [`Nix_cheatsheet.md`](../Nix_cheatsheet.md)       |
+| Work vs personal identity, secrets tiers | [`machine-overrides.md`](../Machine_overrides.md) |
+| Verification record                      | [`nix/test/README.md`](../../nix/test/README.md)  |
 
 Apply with `nix/bootstrap.sh`. Host outputs and package lists in `nix/` are the
 source of truth for what is installed.

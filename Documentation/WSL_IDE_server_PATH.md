@@ -1,6 +1,6 @@
 # WSL IDE-server PATH for extension hosts
 
-On WSL, Cursor and VS Code launch their server (`cursor-server` / `code-server`)
+On WSL, Grok Build (Cursor) and VS Code launch their server (`cursor-server` / `code-server`)
 via `wsl.exe`. That process is not a login shell, so it never sources `.profile`
 and never gets Nix, mise, or `~/.local/bin` on `PATH`. Extension hosts then
 fail to find tools that work in an interactive terminal.
@@ -22,7 +22,7 @@ The bare-metal `arch` host does not create these links.
 The script prepends linuxbrew, `~/.local/bin`, mise shims, and pnpm, then puts
 `~/.nix-profile/bin` first and dedupes so Nix wins over stale mise paths.
 
-Verified for Cursor on Arch WSL. Plain `server-env-setup` is enough; do not
+Verified for Grok Build (Cursor) on Arch WSL. Plain `server-env-setup` is enough; do not
 patch server launcher binaries.
 
 `terminal.integrated.env.linux` affects only the integrated terminal, not
@@ -37,11 +37,11 @@ extension hosts.
 3. Check extension-host `PATH` (Developer Tools → Console → `process.env.PATH`)
    or run a formatter/LSP that needs a tool on `PATH`.
 
-A full restart of the Windows Cursor process may be needed if a cached
+A full restart of the Windows Grok Build (Cursor) process may be needed if a cached
 login-shell env still prefers old mise paths. Confirm with
 `readlink -f "$(command -v <tool>)"`.
 
 ## Related
 
 - [`../vscode/README.md`](../vscode/README.md) — editor settings sync
-- [`Nix_exploration.md`](Nix_exploration.md) — WSL host ownership note
+- [`Nix_exploration.md`](archive/Nix_exploration.md) — WSL host ownership note

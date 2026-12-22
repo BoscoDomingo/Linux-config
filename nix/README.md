@@ -1,7 +1,7 @@
 # `nix/` — Home Manager config (working, tested)
 
 Rationale, alternatives, and tool ownership:
-[`../Documentation/Nix_exploration.md`](../Documentation/Nix_exploration.md).
+[`../Documentation/Nix_exploration.md`](../Documentation/archive/Nix_exploration.md).
 Daily commands and update boundaries:
 [`Nix + Home Manager cheatsheet`](../Documentation/Nix_cheatsheet.md).
 
@@ -25,7 +25,7 @@ hand:
 
 The bootstrap uses the Determinate Nix Installer. The rationale, accepted
 tradeoffs, and conditions for changing to the official installer are recorded
-in the [installer decision](../docs/decisions/2026-09-15_use-determinate-nix.md).
+in the [installer decision](../Documentation/decisions/2026-09-15_use-determinate-nix.md).
 
 For manual build, dry-run, activation, update, and rollback commands, use the
 [`cheatsheet`](../Documentation/Nix_cheatsheet.md).
@@ -50,7 +50,7 @@ blocked, see [`test/README.md`](test/README.md).
 | `test/verify.sh`    | Post-switch sanity checks; `test/README.md` records the verified run    |
 
 Per-machine identity, device-only packages and activation settings live in the
-gitignored [`overrides/`](../Documentation/machine-overrides.md) tree (`git`,
+gitignored [`overrides/`](../Documentation/Machine_overrides.md) tree (`git`,
 `jj`, `mise`, `brew`, `activation/disabled`, and `vars.env` for `KEY=value`
 settings such as the `utils` clone path `UTILS_DIR`). The SSH private key stays
 in `~/.ssh/` and is never committed.

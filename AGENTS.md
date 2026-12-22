@@ -1,42 +1,46 @@
-This is a repo that contains dotfiles for Linux-like systems.
+# Linux dotfiles
 
-Setup is managed by Nix (Home Manager).
-First-time setup and subsequent updates run `nix/bootstrap.sh` (idempotent), which installs Nix and activates the generation pinned by `nix/flake.lock`.
-On a brand-new machine the distro-specific script (`Arch/run_arch.sh` or `Ubuntu/run_ubuntu.sh`) installs prerequisites, clones the repo, and calls `nix/bootstrap.sh`.
+## Before editing
 
-Any time a dotfiles-managed modification is made, ensure the Nix config under `nix/` reflects it: dotfile symlinks in `nix/home/dotfiles.nix`, packages in `nix/home/packages.nix`, and git-cloned/curled frameworks in `nix/home/tools.nix`.
+- **Investigation:** Report the root cause and fix options. Wait for approval before editing unless the user explicitly requested a fix.
+- **Unclear scope:** Ask whether the fix belongs on this device only or in the shared dotfiles.
 
-Tool ownership (Nix vs mise vs Homebrew) is documented in `Documentation/Nix_exploration.md`.
+## Nix Home Manager
 
-Do not assume every fix discovered while working in this repo should be added to the dotfiles. When scope is ambiguous, clarify first whether the user wants a current-device-only fix or a reusable dotfiles change.
+For setup or updates, read the [README](README.md) and [installation guide](Documentation/Installation.md).
+For work devices, read the [work setup guide](Documentation/WorkSetup.md).
 
-For debugging requests phrased as investigation, diagnose first and report the root cause plus fix options. Ask before applying changes unless the user explicitly asks to fix, apply, or implement.
+Before adding a tool, check [tool ownership](Documentation/archive/Nix_exploration.md#51-tool-ownership) to choose between Nix, mise and Homebrew.
+For mise, prefer `latest`.
+If a tool requires a pinned version, use the commit SHA if possible, or full version path (e.g. `/1.0.1/`).
 
-Shell config is layered: `.profile` has non-interactive env/PATH setup (sourced by login shells), `.shellrc` has common interactive config (aliases, agent detection, utility functions), and `.zshrc`/`.bashrc` have shell-specific interactive config. Agent sessions (Cursor, Claude Code, OpenCode) get only `.profile` + tool activation (direnv, mise) -- no aliases, completions, prompt, or tmux.
+Keep each affected Home Manager module in sync with the change:
 
-When making changes to these files, add a comment with a brief explanation why.
+- Dotfile symlinks: [dotfiles.nix](nix/home/dotfiles.nix)
+- Nix packages: [packages.nix](nix/home/packages.nix)
+- Frameworks fetched with Git or curl: [tools.nix](nix/home/tools.nix)
+- Documentation: [Documentation](Documentation), [README](README.md)
 
-Agent-specific dotfiles are kept in `AI/` to avoid them being interpreted automatically when opening this repository.
-If tools store their config in `$XDG_CONFIG_HOME/`, they can be kept in `.config/` to preserve consistency with other dotfiles.
-This also means that root-level `.agents/`, `.claude/`, `.cursor/`, and similar other directories in this repo are specific to it, and may contain Skills, Rules and other assets that are not meant to be used system-wide.
+Verify that each affected symlink resolves to the intended file in this checkout.
+For Windows apps that use WSL, including VS Code and Grok Build (Cursor), check both sides.
 
-If using mise-installed tools, prefer using the `latest` tag instead of a specific version unless a specific version is required, in which case, use the most specific path (i.e. `/1.0.1/` instead of `/1/` or `/1.0/`).
+## Shell startup
 
-Always verify symlinks are correct to ensure any changes to files here are applied. Since I also use WSL in some cases, issues may arise from the Windows side of things, so check that too (especially for Cursor, VS Code, and other such tools I will have installed on Windows but have WSL support).
+Before editing `.profile`, `.shellrc`, `.zshrc` or `.bashrc`, use the [shell startup diagram](README.md#shell-configuration) to choose the right layer.
 
-For outputs only:
+Keep agent detection in `.shellrc`. Add a short comment explaining why each change is needed.
 
-1. Avoid the use of em- and en-dashes. Use punctuation, regular dashes and other alternatives instead.
-2. Use ASD-STE100 Simplified Technical English
+AI Agent sessions must load only `.profile` and activate direnv and mise.
 
-## Note on contributing to this repo
+## Agent configuration
 
-All commits must be performed using personal email, never anything else. Signature can be done with any key as long as it is added to GitHub profile.
+Agents can automatically load skills, rules and settings from root-level directories like `.agents/`, `.claude/` and `.cursor/`.
+Keep their contents local to this repository.
 
-```sh
-git config --local user.email "boscodomingob@gmail.com"
-git config --local user.name "Bosco Domingo"
+Keep user-wide agent dotfiles in `AI/` so agents do not load them as repo instructions.
+e.g. For Grok Build (Cursor), use `AI/.cursor/rules/` for user-wide rules.
 
-jj config set --repo user.email "boscodomingob@gmail.com"
-jj config set --repo user.name "Bosco Domingo"
-```
+## Commits
+
+Before committing with Git or jj, verify the repository-local identity.
+It should never be a work-associated account.

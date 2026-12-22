@@ -1,6 +1,6 @@
 # Work device setup
 
-Start with the [standard installation](README.md#installation). Before you make
+Start with the [standard installation](Installation.md). Before you make
 your first work commit, complete the steps below. Run commands from `~/dotfiles`.
 Keep all device settings in the Git-ignored `overrides/` directory.
 
@@ -64,7 +64,7 @@ the `utils_skills` step enabled so it can remove the duplicate links.
 
 - Put extra mise tools in `overrides/mise/config.toml`.
 - Put extra Homebrew packages in `overrides/brew/Brewfile.local`.
-- If the device already manages a setup step, add its [activation key](Documentation/machine-overrides.md#skip-activation-steps-on-one-machine)
+- If the device already manages a setup step, add its [activation key](./Machine_overrides.md#skip-activation-steps-on-one-machine)
   to `overrides/activation/disabled`.
 
 ```sh

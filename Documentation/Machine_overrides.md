@@ -27,7 +27,7 @@ overrides/
 `/overrides/` is gitignored. Home Manager / bootstrap create the directories and
 the small symlinks tools expect outside the checkout. Missing files are fine:
 the default setup needs none of them. For work devices, use the
-[work device checklist](../WORK_DEVICE.md).
+[work device checklist](./Work_Devices.md).
 
 ## Secrets vs overrides
 

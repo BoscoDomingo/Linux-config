@@ -1,52 +1,32 @@
+<!-- markdownlint-disable MD010 -->
+<!-- markdownlint-disable MD033 -->
 # Linux Setup <!-- omit from toc -->
 
-1. [Prerequisites](#prerequisites)
-2. [Installation](#installation)
-3. [Shell configuration](#shell-configuration)
-4. [Tool managers](#tool-managers)
+1. [Installation](#installation)
+2. [Shell configuration](#shell-configuration)
+3. [Tool managers](#tool-managers)
 	1. [mise](#mise)
-		1. [Installing directly from repos](#installing-directly-from-repos)
-	2. [Homebrew](#homebrew)
-	3. [Built-in package managers](#built-in-package-managers)
-5. [AI agent safety](#ai-agent-safety)
-6. [GPG, commit signing and authentication (deprecated)](#gpg-commit-signing-and-authentication-deprecated)
+	2. [Installing directly from repos](#installing-directly-from-repos)
+	3. [Homebrew](#homebrew)
+	4. [Built-in package managers](#built-in-package-managers)
+4. [AI agent safety](#ai-agent-safety)
+5. [GPG, commit signing and authentication (deprecated)](#gpg-commit-signing-and-authentication-deprecated)
 	1. [Importing keys](#importing-keys)
 	2. [SSH authentication with GPG](#ssh-authentication-with-gpg)
 	3. [WSL setup](#wsl-setup)
-	4. [Use TUI pinentry](#use-tui-pinentry)
+6. [Use TUI pinentry](#use-tui-pinentry)
 7. [WSL](#wsl)
 	1. [Detecting WSL inside shell scripts](#detecting-wsl-inside-shell-scripts)
 
-# Prerequisites
+## Installation
 
-- The private GPG key as an `.asc` file
-- Git configured with the basics to download the repo. If needed, check [#GPG and commit signing](#gpg-and-commit-signing).
-- VS Code or Cursor installed.
+Follow the [installation guide](Documentation/Installation.md) to set up a new device or update an existing installation.
 
 ---
 
-# Installation
+## Shell configuration
 
-The standard setup is for personal devices. **On a work device, also follow [Work device setup](WORK_DEVICE.md).**
-
-Setup is managed by Nix (Home Manager). On a fresh machine, run the distro-specific bootstrap, which installs prerequisites, clones this repo, and hands off to the Nix setup:
-
-- Arch (incl. WSL): [`Arch/run_arch.sh`](Arch/run_arch.sh)
-- Ubuntu (incl. WSL): [`Ubuntu/run_ubuntu.sh`](Ubuntu/run_ubuntu.sh)
-
-On a machine that already has the repo cloned, run the Nix bootstrap directly:
-
-```sh
-bash ~/dotfiles/nix/bootstrap.sh   # auto-detects the host; override with HOST=<arch|arch-wsl|cachyos|ubuntu|macbook>
-```
-
-See [`nix/README.md`](nix/README.md) for how it's structured and [`Documentation/Nix_exploration.md`](Documentation/Nix_exploration.md) for the full design and tool-ownership split.
-
----
-
-# Shell configuration
-
-Shell config is layered so that non-interactive env setup is separated from interactive config, and agent sessions (Cursor, Claude Code, OpenCode) stay barebones.
+Shell config is layered so that non-interactive env setup is separated from interactive config, and agent sessions in Grok Build (Cursor), Claude Code and OpenCode stay barebones.
 
 ```mermaid
 flowchart TD
@@ -74,7 +54,7 @@ flowchart TD
 |------------|------------------------------------------------------------------|
 | `.profile` | Non-interactive env: XDG dirs, PATH, SSH, WSL, secrets           |
 | `.shellrc` | Common interactive config: aliases, fastfetch, utility functions |
-| `.zshrc`   | Zsh-specific: oh-my-zsh, completions, prompt, tmux               |
+| `.zshrc`   | Zsh-specific: oh-my-zsh, completions, prompt...                  |
 | `.bashrc`  | Bash-specific: bash-completion, prompt                           |
 | `.aliases` | Shell-agnostic aliases (sourced by `.shellrc`)                   |
 
@@ -82,15 +62,15 @@ Agent sessions get only `.profile` + tool activation (direnv, mise) -- no aliase
 
 ---
 
-# Tool managers
+## Tool managers
 
-## [mise](https://mise.jdx.dev/)
+### [mise](https://mise.jdx.dev/)
 
 Recommended since you can manage multiple language SDKs + tools at once, not needing a version manager for each.
 
 mise manages itself here: [`nix/bootstrap.sh`](nix/bootstrap.sh) installs it from `https://mise.run`,
 then runs `mise install`. See
-[`Documentation/Nix_exploration.md`](Documentation/Nix_exploration.md#513-mise).
+[`Documentation/Nix_exploration.md`](Documentation/archive/Nix_exploration.md#513-mise).
 
 It also works directly with GitHub repos, [asdf plugins](https://github.com/asdf-vm/asdf-plugins),
 and a bunch of [other backends (aqua, vfox, etc)](https://mise.jdx.dev/dev-tools/backends/),
@@ -101,9 +81,9 @@ unless you reference them manually. Generally speaking, some tools will require 
 Homebrew. All that don't, however, probably wise to install with mise.
 
 <details>
-	<summary>
-		<h3>Node + pnpm</h3>
-	</summary>
+ <summary>
+  <h3>Node + pnpm</h3>
+ </summary>
 
 Use `npm` to install `pnpm` because otherwise the cache and installed modules are lost every time `pnpm` is updated.
 
@@ -123,19 +103,20 @@ Optional extras:
 </details>
 
 <details>
-	<summary>
-		<h3>Go</h3>
-	</summary>
+ <summary>
+  <h3>Go</h3>
+ </summary>
 
 ```sh
 mise use -g go@latest golangci-lint@latest
 ```
+
 </details>
 
 <details>
-	<summary>
-		<h3>Python</h3>
-	</summary>
+ <summary>
+  <h3>Python</h3>
+ </summary>
 
 ```sh
 # Only use this if `mise use -g python@latest` fails to install due to pkg-config issues
@@ -145,6 +126,7 @@ LDFLAGS="-L$(brew --prefix openssl)/lib" \
 mise use -g python@latest; \
 brew link pkg-config
 ```
+
 </details>
 
 ### Installing directly from repos
@@ -161,19 +143,20 @@ The easiest way is to add the `org_or_user/repo` slug to the `~/.config/mise/con
 and then run `mise use <alias>` to install it.
 
 This is better than using `mise use -g ubi:<org_or_user>/<repo>` because the name won't be polluted with the `ubi:` prefix.
-## Homebrew
+
+### Homebrew
 
 The CLI toolbox is primarily managed by Nix ([`nix/home/packages.nix`](nix/home/packages.nix)); Homebrew manages exceptions from the repository [`Brewfile`](Brewfile).
 Opt in to installing Homebrew via `INSTALL_BREW=1` when running `nix/bootstrap.sh`.
-See [`Documentation/Nix_exploration.md`](Documentation/Nix_exploration.md#51-tool-ownership).
+See [`Documentation/Nix_exploration.md`](Documentation/archive/Nix_exploration.md#51-tool-ownership).
 
-## Built-in package managers
+### Built-in package managers
 
 When the tools must be available at all points during the startup process (even if something fails) and we don't care much about pinning a version.
 
 ---
 
-# AI agent safety
+## AI agent safety
 
 A mechanism to get AI agents to ask before mutating Jujutsu state. The guard is implemented through provider hooks/permissions.
 
@@ -181,7 +164,7 @@ See [`Documentation/AI_agent_jj_approval.md`](Documentation/AI_agent_jj_approval
 
 ---
 
-# GPG, commit signing and authentication (deprecated)
+## GPG, commit signing and authentication (deprecated)
 
 > [!NOTE]
 > I have migrated to using SSH keys exclusively for this purpose. It's just easier. This is here for future reference
@@ -190,7 +173,7 @@ GPG uses a main key that can have multiple subkeys with different purposes (Sign
 
 Once created, a subkey cannot be modified.
 
-## Importing keys
+### Importing keys
 
 ```sh
 gpg --import <path/to/secret_key.asc>
@@ -206,7 +189,7 @@ y
 quit
 ```
 
-## SSH authentication with GPG
+### SSH authentication with GPG
 
 To use your GPG key for SSH authentication, add the authentication subkey's keygrip to `~/.gnupg/sshcontrol`:
 
@@ -242,7 +225,7 @@ cat ~/.ssh/id_mldsa44_ed25519.pub
 cat ~/.ssh/id_ed25519.pub
 ```
 
-## WSL setup
+### WSL setup
 
 > Note that you *don't* need GPG4Win, you can use everything from Linux itself.
 > However, GPG4Win can be useful if you ever plan on using Windows directly to develop or sign anything.
@@ -259,9 +242,8 @@ Follow any of these guides:
 
 You may need to fix issues:
 
-- [`gpg: WARNING: unsafe permissions on homedir '/home/path/to/user/.gnupg'`](https://gist.github.com/oseme-techguy/bae2e309c084d93b75a9b25f49718f85)
-- [`gpg: signing failed: Inappropriate ioctl for device`](https://github.com/keybase/keybase-issues/issues/2798) <- Already implemented in [`.profile`](.profile)
-
+* [`gpg: WARNING: unsafe permissions on homedir '/home/path/to/user/.gnupg'`](https://gist.github.com/oseme-techguy/bae2e309c084d93b75a9b25f49718f85)
+* [`gpg: signing failed: Inappropriate ioctl for device`](https://github.com/keybase/keybase-issues/issues/2798) <- Already implemented in [`.profile`](.profile)
 
 ## Use TUI pinentry
 
@@ -284,14 +266,14 @@ pinentry-program /home/linuxbrew/.linuxbrew/bin/pinentry-tty
 
 ---
 
-# WSL
+## WSL
 
-## Detecting WSL inside shell scripts
+### Detecting WSL inside shell scripts
 
 ```sh
-if [ -f "/etc/wsl.conf" ] || [ -z "$WSL_DISTRO_NAME" ]; then
-	echo "WSL detected"
+if [ -f "/etc/wsl.conf" ] || [ -n "$WSL_DISTRO_NAME" ]; then
+ echo "WSL detected"
 else
-	echo "Not WSL"
+ echo "Not WSL"
 fi
 ```

@@ -274,7 +274,7 @@ more aggressively than intended.
 - **mise tools:** use `mise self-update`, `mise install`, `mise upgrade`, or
   `mise upgrade <tool>`. Synced tools live in
   `.config/mise/config.toml`; device-only tools go in `overrides/mise/config.toml`
-  (see [machine-overrides.md](./machine-overrides.md)).
+  (see [machine-overrides.md](./Machine_overrides.md)).
 - **Homebrew:** use `brew update && brew upgrade`. Synced exceptions live in
   `Brewfile`; device-only formulae go in `overrides/brew/Brewfile.local`.
 - **Application self-updaters:** do not self-update Nix-owned applications.
