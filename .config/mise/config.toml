@@ -12,38 +12,49 @@ rust = "latest"
 
 biome = "latest"
 golangci-lint = "latest"
-
 # Editor Go tooling. Declared as mise tools (not `go install`ed) because mise
 # points GOBIN at ~/.local/share/mise/installs/go/<version>/bin, so anything
-# `go install`ed there disappears from PATH on every Go upgrade and leaves a
-# dead shim behind ("No version is set for shim: gopls").
-"go:golang.org/x/tools/gopls" = "latest"
-"go:github.com/go-delve/delve/cmd/dlv" = "latest"
-diffnav = "0.13.1"
+# `go install`ed there disappears from PATH on every Go upgrade leaving a
+# dead shim ("No version is set for shim: gopls").
+gopls = "latest"
+delve = "latest"
+
+diffnav = "latest"
 "tldr++" = "latest"
-hunk = "latest"
-"github:trasta298/keifu" = "latest"
+keifu = "latest"
 shfmt = "latest"
 
+[tool_alias]
+oh-my-posh = "github:JanDeDobbeleer/oh-my-posh"
+"tldr++" = "github:isacikgoz/tldr"
+diffnav = "github:dlvhdr/diffnav"
+keifu = "github:trasta298/keifu"
+gopls = "go:golang.org/x/tools/gopls"
+delve = "go:github.com/go-delve/delve/cmd/dlv"
+
 [settings]
-idiomatic_version_file_enable_tools = ["rust", "node", "bun", "deno", "golangci-lint", "python", "dotnet", "zig"]
-auto_update = true
-auto_update_check_duration = "2d"
+idiomatic_version_file_enable_tools = [
+	"rust",
+	"node",
+	"bun",
+	"deno",
+	"golangci-lint",
+	"python",
+	"dotnet",
+	"zig",
+]
+self_update.auto = true
+self_update.check_duration = "1d"
+self_update.minimum_release_age = "1d"
+upgrade.auto_prune = true
+upgrade.prune_after = "24h"
+
+# show_env/show_tools off: they print the active tools and env vars on every
+# new shell, which is noise. `mise ls --current` and `mise env` show the same data.
+status = { show_deps_stale = true, show_env = false, missing_tools = "if_other_versions_installed", show_tools = false }
+
 github.credential_command = "gh auth token"
-npm.bun = true
 npm.package_manager = "auto"
 pipx.uvx = true
 # safe = true
 # sandbox.deny_all = true
-# show_env/show_tools off: they print the active tools and env vars on every
-# new shell, which is noise. `mise ls --current` and `mise env` show the same data.
-status = { show_deps_stale = true, show_env = false, missing_tools = "if_other_versions_installed", show_tools = false }
-upgrade.auto_prune = true
-upgrade.prune_after = "24h"
-
-
-[tool_alias]
-engram = "github:Gentleman-Programming/engram"
-oh-my-posh = "github:JanDeDobbeleer/oh-my-posh"
-"tldr++" = "github:isacikgoz/tldr"
-diffnav = "aqua:dlvhdr/diffnav"
