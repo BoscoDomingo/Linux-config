@@ -104,8 +104,12 @@ Optional extras:
  </summary>
 
 ```sh
-mise use -g go@latest golangci-lint@latest
+mise install go gopls delve golangci-lint
 ```
+
+The Go extension uses the binaries installed by mise. If you installed
+`golangci-lint` before `symlink_bins` was enabled, run `mise install --force golangci-lint`
+once to create the stable `.mise-bins` path.
 
 </details>
 

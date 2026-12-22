@@ -11,7 +11,8 @@ python = "latest"
 rust = "latest"
 
 biome = "latest"
-golangci-lint = "latest"
+# Aqua exposes the official binary under latest/.mise-bins without a versioned subdirectory.
+golangci-lint = { version = "latest", symlink_bins = true }
 # Editor Go tooling. Declared as mise tools (not `go install`ed) because mise
 # points GOBIN at ~/.local/share/mise/installs/go/<version>/bin, so anything
 # `go install`ed there disappears from PATH on every Go upgrade leaving a

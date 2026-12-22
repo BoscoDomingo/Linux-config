@@ -117,10 +117,6 @@ if [ "${SKIP_MISE:-0}" != "1" ]; then
 	(cd "$HOME" && "$mise_bin" install)
 fi
 
-# Create the $GOPATH/bin links that the Go extension reads. mise must install
-# the tools first. The script does nothing if the tools are absent.
-bash "$REPO/scripts/link-go-tools"
-
 # Bare-metal Arch can opt in to root-owned distro patches through the
 # gitignored overrides/patches/enabled file. The sync is idempotent and installs
 # pacman hooks so package upgrades reapply compatible patches.
