@@ -223,7 +223,7 @@ case "$mise_ov" in
 esac
 
 # utils_skills step (nix/home/tools.nix): the clone is at UTILS_DIR and each
-# listed skill links into it. nix/test/utils-skills-test.sh covers the update
+# enabled skill links into it. nix/test/utils-skills-test.sh covers the update
 # rules; this only checks the live result.
 header "== utils skills (utils_skills step) =="
 if grep -qxE '[[:space:]]*utils_skills[[:space:]]*' "$REPO/overrides/activation/disabled" 2>/dev/null; then
@@ -243,17 +243,24 @@ else
 	else
 		no "no utils clone at $utils_dir (UTILS_DIR in overrides/vars.env, default ~/repos/utils)"
 	fi
-	utils_skills=$(sed -nE 's/^[[:space:]]*utilsSkills = \[(.*)\];/\1/p' "$REPO/nix/home/tools.nix" | tr -d '"')
-	[ -n "$utils_skills" ] || no "utilsSkills list not found in nix/home/tools.nix"
-	for skill in $utils_skills; do
-		link="$HOME/.agents/skills/$skill"
-		want=$(readlink -f "$utils_dir/ai_llm/skills/$skill" 2>/dev/null || true)
-		if [ -L "$link" ] && [ -n "$want" ] && [ "$(readlink -f "$link")" = "$want" ]; then
-			ok "~/.agents/skills/$skill -> $want"
-		else
-			no "~/.agents/skills/$skill resolves to '$(readlink -f "$link" 2>/dev/null)' (expected $utils_dir/ai_llm/skills/$skill)"
-		fi
+	excluded="$REPO/overrides/activation/disabled-utils-skills"
+	count=0
+	for target in "$utils_dir/ai_llm/skills"/*; do
+		[ -f "$target/SKILL.md" ] || continue
+		count=$((count + 1))
+		skill=${target##*/}
+		for dest in "$HOME"/{.agents,.claude}/skills; do
+			link="$dest/$skill"
+			if grep -Fxq -- "$skill" "$excluded" 2>/dev/null; then
+				[ "$(readlink "$link")" != "$target" ] || no "excluded skill still linked: $link"
+			elif [ "$(readlink "$link")" = "$target" ]; then
+				ok "$link -> $target"
+			else
+				no "$link does not point to $target"
+			fi
+		done
 	done
+	[ "$count" -gt 0 ] || no "no skills found in $utils_dir/ai_llm/skills"
 fi
 
 header "== git / jj identity (overrides/ tree) =="

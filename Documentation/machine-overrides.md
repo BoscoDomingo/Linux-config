@@ -197,8 +197,13 @@ use `"$(override_var KEY DEFAULT)"`. Add the key to this table.
 ## Personal skills from `utils`
 
 The `utils_skills` step clones
-[BoscoDomingo/utils](https://github.com/BoscoDomingo/utils) and links the
-skills listed in `utilsSkills` (`nix/home/tools.nix`) into `~/.agents/skills/`.
+[BoscoDomingo/utils](https://github.com/BoscoDomingo/utils). Each switch links
+every `ai_llm/skills/<name>/SKILL.md` directory into `~/.agents/skills/` and
+`~/.claude/skills/`. New skills need no change to the dotfiles.
+
+To exclude skills on this machine, add their directory names to
+`overrides/activation/disabled-utils-skills`, one per line.
+
 The clone goes to `~/repos/utils`. On a work machine, keep it apart from work
 repos with `UTILS_DIR` in `overrides/vars.env`:
 

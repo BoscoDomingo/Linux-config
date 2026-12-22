@@ -58,8 +58,7 @@ sed -n "$((start + 1)),\$p" "$ACTIVATE" |
 		>"$TMP/step.raw"
 
 # The step has the real dotfiles path and the GitHub URL baked in. Point both
-# at fixtures in $TMP. A file:// URL (not a plain path) so that a git
-# url.insteadOf rule can match it, as it matches https://github.com/ for real.
+# at fixtures in $TMP. Use a file:// URL so the URL rewrite test can match it.
 baked=$(grep -oE '"[^"]*/overrides/activation/disabled"' "$TMP/step.raw" | head -n 1 | tr -d '"')
 baked=${baked%/overrides/activation/disabled}
 [ -n "$baked" ] || fail "could not find the dotfiles path in the step"
@@ -73,10 +72,8 @@ sed -e "s#$baked/overrides/#$DOTFILES/overrides/#g" \
 grep -q "$REMOTE_URL" "$TMP/step.sh" || fail "clone URL not found in the step"
 grep -q "$DOTFILES/.gitconfig" "$TMP/step.sh" || fail "baseline .gitconfig path not found in the step"
 
-# Skills the step links (from utilsSkills in tools.nix).
-read -r -a SKILLS <<<"$(sed -nE 's/^for skill in (.*); do$/\1/p' "$TMP/step.sh" | tr -d "'")"
-[ "${#SKILLS[@]}" -gt 0 ] || fail "skill list not found in the step"
-pass "extracted step (skills: ${SKILLS[*]})"
+# Arbitrary fixture names, independent of the contents of the real clone.
+SKILLS=(first second)
 
 # --- Fixtures ----------------------------------------------------------------
 mkdir -p "$DOTFILES/overrides/activation"
@@ -132,6 +129,30 @@ assert_links_into() { # $1 = HOME, $2 = clone dir
 	done
 }
 assert_out() { grep -qF -- "$1" "$TMP/out" || fail "expected output to contain: $1"; }
+
+# A plain directory isolates discovery and cleanup from VCS operations.
+G="$TMP/home-g"
+skills="$G/repos/utils/ai_llm/skills"
+excluded="$DOTFILES/overrides/activation/disabled-utils-skills"
+mkdir -p "$skills"/{one,one-more,not-a-skill}
+touch "$skills"/{one,one-more}/SKILL.md
+run_step "$G"
+for dest in "$G"/{.agents,.claude}/skills; do
+	[ -f "$dest/one/SKILL.md" ] || fail "skill not discovered in $dest"
+	[ ! -L "$dest/not-a-skill" ] || fail "linked directory without SKILL.md"
+done
+printf '# work plugin\none\n' >"$excluded"
+run_step "$G"
+for dest in "$G"/{.agents,.claude}/skills; do
+	[ ! -L "$dest/one" ] && [ -L "$dest/one-more" ] || fail "incorrect exclusion in $dest"
+done
+ln -s "$TMP/other-provider" "$G/.agents/skills/one"
+rm "$excluded" "$skills/one-more/SKILL.md"
+run_step "$G"
+[ "$(readlink "$G/.agents/skills/one")" = "$TMP/other-provider" ] || fail "foreign link replaced"
+[ -L "$G/.claude/skills/one" ] || fail "removed exclusion did not restore link"
+[ ! -L "$G/.agents/skills/one-more" ] || fail "stale link not removed"
+pass "discovery, machine exclusions, restoration, stale and foreign links"
 
 # --- 1. No vars.env: clone to the default path and link ----------------------
 A="$TMP/home-a"
@@ -245,7 +266,7 @@ rm -f "$DISABLED"
 pass "utils_skills in activation/disabled skips the step"
 
 # --- 11. A global url.insteadOf rule must not redirect the first clone ------
-# The real .gitconfig rewrites https://github.com/ to SSH, which fails on a new
+# A machine-specific config can rewrite HTTPS to SSH, which fails on a new
 # machine without keys. Here the rule redirects the fixture URL to a missing
 # repo instead; the clone must still use the original URL.
 F="$TMP/home-f"

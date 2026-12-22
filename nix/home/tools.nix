@@ -42,9 +42,7 @@ let
       printf '%s\n' "''${v:-$2}"
     }
   '';
-  # utils skills to link into ~/.agents/skills. Other skills in that repo also
-  # ship through the-armoury plugin, so linking them here would duplicate them.
-  utilsSkills = [ "jj-help" "use-asd-ste100" ];
+  disabledSkills = "${repo}/overrides/activation/disabled-utils-skills";
   # Wrap a step body so it runs only when its name is not in disabledSteps.
   optional = name: body: ''
     if [ -f "${disabledSteps}" ] && ${pkgs.gnugrep}/bin/grep -qxE '[[:space:]]*${name}[[:space:]]*' "${disabledSteps}"; then
@@ -221,18 +219,45 @@ in
       run utils_vcs "$timeout" --kill-after=5 30 ${git} -C "$dir" pull --ff-only || true
     fi
 
-    for skill in ${lib.escapeShellArgs utilsSkills}; do
-      target="$dir/ai_llm/skills/$skill"
-      link="$HOME/.agents/skills/$skill"
-      if [ ! -d "$target" ]; then
-        echo "utils: $target is missing, not linking $skill"
-      elif [ -e "$link" ] && [ ! -L "$link" ]; then
-        echo "utils: $link is not a symlink, leaving it as it is"
-      else
-        run ${pkgs.coreutils}/bin/mkdir -p "$HOME/.agents/skills"
-        run ${pkgs.coreutils}/bin/ln -sfn "$target" "$link"
-      fi
-    done
+    # Discover after the update. Remember the last root so a UTILS_DIR change
+    # can repoint our links without replacing another provider's symlinks.
+    skills_root="$dir/ai_llm/skills"
+    previous_root="$HOME/.local/state/dotfiles/utils-skills-root"
+    if [ -d "$skills_root" ]; then
+      old_root="$(${pkgs.coreutils}/bin/readlink "$previous_root" || true)"
+      if [ -z "$old_root" ]; then old_root="$HOME/repos/utils/ai_llm/skills"; fi
+      utils_skill_enabled() {
+        [ -f "$skills_root/$1/SKILL.md" ] &&
+          { [ ! -f "${disabledSkills}" ] || ! ${pkgs.gnugrep}/bin/grep -Fxq -- "$1" "${disabledSkills}"; }
+      }
+      # Claude Code uses its own directory instead of the shared agent path.
+      for dest in "$HOME/.agents/skills" "$HOME/.claude/skills"; do
+        for link in "$dest"/*; do
+          [ -L "$link" ] || continue
+          skill="''${link##*/}"
+          current="$(${pkgs.coreutils}/bin/readlink "$link")"
+          [ "$current" = "$skills_root/$skill" ] || [ "$current" = "$old_root/$skill" ] || continue
+          if [ "$current" != "$skills_root/$skill" ] || ! utils_skill_enabled "$skill"; then
+            run ${pkgs.coreutils}/bin/rm -- "$link"
+          fi
+        done
+        for target in "$skills_root"/*; do
+          skill="''${target##*/}"
+          utils_skill_enabled "$skill" || continue
+          link="$dest/$skill"
+          if [ -L "$link" ]; then
+            continue
+          elif [ -e "$link" ]; then
+            echo "utils: $link is not a symlink, leaving it as it is"
+          else
+            run ${pkgs.coreutils}/bin/mkdir -p "$dest"
+            run ${pkgs.coreutils}/bin/ln -s "$target" "$link"
+          fi
+        done
+      done
+      run ${pkgs.coreutils}/bin/mkdir -p "''${previous_root%/*}"
+      run ${pkgs.coreutils}/bin/ln -sfn "$skills_root" "$previous_root"
+    fi
   '');
 
   # Copilot CLI sandbox: let sandboxed hooks see herdr's agent-state script and
