@@ -68,6 +68,7 @@ in
     # is OpenSSH 9.6p1 and cannot offer these algorithms. .profile prefers
     # this client over /usr/bin/ssh.
     openssh
+    libsecret # secret-tool for ssh-unlock
     neovim
 
     yt-dlp

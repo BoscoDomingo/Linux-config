@@ -188,6 +188,8 @@ cat ~/.ssh/id_mldsa44_ed25519.pub
 cat ~/.ssh/id_ed25519.pub
 ```
 
+Before signing from a tool that can't prompt for a passphrase, run `ssh-unlock -t 1h` in a login shell. See [SSH agent and optional keyring setup](.ssh/README.md#unlock-the-signing-key).
+
 ---
 
 ## WSL

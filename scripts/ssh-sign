@@ -47,7 +47,7 @@ for arg in "$@"; do
     fi
     prev=$arg
 done
-if [ "$is_sign" -eq 0 ]; then
+if [ "$is_sign" -eq 0 ] && [ "${1:-}" != --print-key-path ]; then
     exec ssh-keygen "$@"
 fi
 
@@ -64,6 +64,12 @@ else
     key_path=$ed25519_key
 fi
 pubkey_path="$key_path.pub"
+
+# Let ssh-unlock follow the same selection without asking ssh-keygen to sign.
+if [ "${1:-}" = --print-key-path ]; then
+    printf '%s\n' "$key_path"
+    exit 0
+fi
 
 # The configured -f may be the composite key. Offer Ed25519 when this ssh
 # cannot use that type, or the private key is not readable.

@@ -1,0 +1,66 @@
+#!/bin/sh
+set -eu
+
+usage() { echo 'Usage: ssh-unlock [-t lifetime | --lock]'; }
+case $#:${1:-} in
+    0:|1:--lock|2:-t) ;;
+    1:-h|1:--help) usage; exit 0 ;;
+    *) usage >&2; exit 2 ;;
+esac
+
+key=$("$(dirname "$0")/ssh-sign" --print-key-path)
+if [ ! -r "$key.pub" ]; then
+    echo "ssh-unlock: missing public key: $key.pub" >&2
+    exit 1
+fi
+info=$(ssh-keygen -E sha256 -lf "$key.pub")
+fingerprint=$(printf '%s\n' "$info" | awk 'NR == 1 { print $2 }')
+
+export SSH_AUTH_SOCK="${SSH_AUTH_SOCK:-$HOME/.ssh/agent/agent.sock}"
+rc=0
+identities=$(ssh-add -E sha256 -l) || rc=$?
+if [ "$rc" -gt 1 ]; then
+    echo 'ssh-unlock: open a new login shell to start the SSH agent.' >&2
+    exit 1
+fi
+if printf '%s\n' "$identities" | awk -v fp="$fingerprint" '$2 == fp { found=1 } END { exit !found }'; then
+    case ${1:-} in
+        --lock) exec ssh-add -d "$key.pub" ;;
+        -t) ;; # Re-add to apply the requested lifetime.
+        *) echo "Already unlocked: $key"; exit 0 ;;
+    esac
+elif [ "${1:-}" = --lock ]; then
+    echo "Already locked: $key"
+    exit 0
+fi
+
+# Providers receive the public fingerprint and write only the passphrase
+# to stdout. Keep each lookup bounded and leave prompting to ssh-add.
+lookup_keyring() {
+    timeout -k 1s 5s secret-tool lookup application ssh-unlock fingerprint "$1"
+}
+
+try_provider() {
+    label=$1
+    lookup=$2
+    shift 2
+
+    # Detach ssh-add from the terminal so it reads only the private pipe.
+    if "$lookup" "$fingerprint" 2>/dev/null | setsid -w ssh-add "$@" "$key" 2>/dev/null; then
+        echo "Unlocked using $label: $key"
+        return 0
+    fi
+    echo "Info: $label did not unlock the key." >&2
+    return 1
+}
+
+export SSH_ASKPASS_REQUIRE=never
+# Try optional providers in order before falling back to the terminal.
+if command -v secret-tool >/dev/null && command -v setsid >/dev/null && command -v timeout >/dev/null; then
+    try_provider 'OS keyring' lookup_keyring "$@" && exit 0
+else
+    echo 'Info: OS keyring tools unavailable.' >&2
+fi
+
+echo 'Info: Falling back to terminal entry.' >&2
+exec ssh-add "$@" "$key" </dev/tty

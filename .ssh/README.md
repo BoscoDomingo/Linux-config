@@ -17,6 +17,28 @@ This folder only tracks SSH client config used by this dotfiles repo.
 - Adds the chosen private key only when that public key is missing from the agent.
 - Uses `/dev/tty` for interactive passphrase prompts when available.
 
+## Unlock the signing key
+
+Run [`ssh-unlock`](../scripts/ssh-unlock) in a login shell with a running SSH agent. `ssh-sign --print-key-path` shows the selected private key path; the matching `.pub` file is required.
+
+- `ssh-unlock` loads the key with the agent's default lifetime. If already loaded, its expiry stays unchanged.
+- `ssh-unlock -t 1h` loads or reloads the key for one hour, resetting any previous expiry.
+- `ssh-unlock --lock` removes only the selected key from the agent. Neither removal nor expiry deletes the saved passphrase, so `ssh-unlock` can load the key again.
+
+### Optional keyring setup
+
+Home Manager installs `secret-tool` via `libsecret`. With a Secret Service keyring available, run once per key and enter the passphrase at the prompt:
+
+```sh
+key=$(ssh-sign --print-key-path) &&
+info=$(ssh-keygen -E sha256 -lf "$key.pub") &&
+fingerprint=$(printf '%s\n' "$info" | awk 'NR == 1 { print $2 }') &&
+secret-tool store --label="SSH signing key $fingerprint" \
+  application ssh-unlock fingerprint "$fingerprint"
+```
+
+`ssh-unlock` tries the OS keyring for up to five seconds. If the tools are missing, lookup fails or the passphrase is rejected, it reports the fallback and prompts in the terminal without saving your input. `ssh-sign` itself does not query the keyring.
+
 ## GitHub fetches and pushes
 
 Use an HTTPS remote for a public GitHub repo. Git and `jj` can fetch without
